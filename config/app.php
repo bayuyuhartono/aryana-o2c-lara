@@ -123,4 +123,21 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Super Admin Awal
+    |--------------------------------------------------------------------------
+    |
+    | Dipakai SuperAdminSeeder. Di production SUPER_ADMIN_PASSWORD wajib diisi;
+    | fallback_password hanya untuk lingkungan lokal/dev.
+    |
+    */
+
+    'super_admin' => [
+        'name' => env('SUPER_ADMIN_NAME', 'Super Admin'),
+        'email' => env('SUPER_ADMIN_EMAIL', 'superadmin@acm.local'),
+        'password' => env('SUPER_ADMIN_PASSWORD'),
+        'fallback_password' => 'Acm-O2c#Lokal2026!',
+    ],
+
 ];

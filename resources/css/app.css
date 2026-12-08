@@ -1,6 +1,48 @@
 @import 'tailwindcss';
 @plugin "daisyui" {
-    themes: light --default, dark --prefersdark;
+    themes: false;
+}
+
+/*
+ * Tema "acm" — palet Modern Corporate Blue (PRD §5.5). Light saja.
+ */
+@plugin "daisyui/theme" {
+    name: 'acm';
+    default: true;
+    prefersdark: false;
+    color-scheme: light;
+
+    --color-base-100: #ffffff;
+    --color-base-200: #f8fafc;
+    --color-base-300: #e2e8f0;
+    --color-base-content: #0f172a;
+
+    --color-primary: #2563eb;
+    --color-primary-content: #ffffff;
+    --color-secondary: #64748b;
+    --color-secondary-content: #ffffff;
+    --color-accent: #1d4ed8;
+    --color-accent-content: #ffffff;
+    --color-neutral: #0f172a;
+    --color-neutral-content: #ffffff;
+
+    --color-info: #0284c7;
+    --color-info-content: #ffffff;
+    --color-success: #16a34a;
+    --color-success-content: #ffffff;
+    --color-warning: #d97706;
+    --color-warning-content: #ffffff;
+    --color-error: #dc2626;
+    --color-error-content: #ffffff;
+
+    --radius-selector: 0.5rem;
+    --radius-field: 0.375rem;
+    --radius-box: 0.5rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
 }
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -9,4 +51,45 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Teks sekunder / label (PRD §5.5) → `text-muted` */
+    --color-muted: #64748b;
+    /* Soft highlight / badge BG (PRD §5.5) → `bg-highlight` */
+    --color-highlight: #eff6ff;
+}
+
+/*
+ * Override di luar @layer supaya menang atas layer daisyUI.
+ */
+
+/* Hover primary harus #1D4ED8 persis, bukan hasil penggelapan otomatis daisyUI. */
+.btn-primary:hover:not(:disabled, .btn-disabled, .btn-ghost, .btn-link) {
+    --btn-bg: #1d4ed8;
+    --btn-border: #1d4ed8;
+}
+
+/* Menu aktif memakai warna primary (PRD: Active Menu #2563EB). */
+.menu {
+    --menu-active-bg: var(--color-primary);
+    --menu-active-fg: var(--color-primary-content);
+}
+
+/* Border input & tabel #E2E8F0; warna fokus dan error daisyUI tetap dipakai. */
+:is(.input, .select, .textarea):not(
+        :focus,
+        :focus-within,
+        .input-error,
+        .select-error,
+        .textarea-error
+    ) {
+    --input-color: var(--color-base-300);
+}
+
+.table :where(thead tr, tbody tr:not(:last-child), tfoot tr) {
+    border-color: var(--color-base-300);
+}
+
+/* Badge soft primary memakai soft highlight #EFF6FF. */
+.badge-soft.badge-primary {
+    background-color: var(--color-highlight);
 }
