@@ -43,6 +43,8 @@ Disusun oleh Narto (PM), 2026-12-09. Acuan: [prd.md](prd.md) dan keputusan di [p
 **Selesai kalau:** CRUD ketiganya jalan dengan validasi, price history tercatat, hapus diblokir kalau sudah dipakai dokumen.
 
 ### Fase 3 — Quotation
+- Ikuti skill `o2c-transaction-document`.
+- QA wajib memverifikasi tampilan pagination secara visual (dibawa dari Fase 2).
 - Header + item multi-trolley (keputusan #1), termin, masa berlaku, checkbox Diskon/PPN/PPh 23 dengan tarif di-snapshot.
 - Status Draft → Sent → Approved/Rejected/Expired; expired otomatis lewat scheduler; void.
 - Konversi QT Approved ke PO tanpa input ulang.
@@ -91,8 +93,8 @@ Disusun oleh Narto (PM), 2026-12-09. Acuan: [prd.md](prd.md) dan keputusan di [p
 | Fase | Status | Catatan QA |
 |---|---|---|
 | 0 Fondasi | PASS | QA ulang: 85 test hijau. Satu minor (test warna tema) di-waive PM. Lihat docs/qa/fase-0-hasil.md. |
-| 1 Access | Dikerjakan | sunyotok: engine permission. handoko: UI + manajemen user. Kontrak: docs/qa/fase-1-kontrak.md. |
-| 2 Master Data | Dikerjakan (backend) | sunyotok: backend paralel dengan UI Fase 1. Kontrak: docs/qa/fase-2-kontrak.md. UI oleh handoko setelah Fase 1. |
+| 1 Access | PASS (a4c732c) | QA #1: 1 minor (input rusak → 500), sudah diperbaiki; QA ulang PASS tanpa temuan. |
+| 2 Master Data | PASS | QA #1: 1 minor (key terjemahan duplikat), sudah diperbaiki; QA ulang PASS. Pagination belum dicek visual, dibawa ke QA Fase 3. |
 | 3 Quotation | Belum mulai | |
 | 4 Purchase Order | Belum mulai | |
 | 5 Surat Jalan | Belum mulai | |

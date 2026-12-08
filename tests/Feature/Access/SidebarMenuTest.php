@@ -70,3 +70,19 @@ test('a user without user.create does not see the new user button', function () 
         ->assertDontSee(route('users.edit', $other))
         ->assertDontSee(route('users.deactivate', $other));
 });
+
+test('the master data menu follows the read permissions', function () {
+    $sales = User::factory()->create()->assignRole(DefaultRole::Sales->value);
+
+    $this->actingAs($sales)
+        ->get(route('dashboard'))
+        ->assertSee('href="'.route('customers.index').'"', escape: false)
+        ->assertSee('href="'.route('products.index').'"', escape: false)
+        ->assertDontSee('href="'.route('materials.index').'"', escape: false);
+
+    $ppic = User::factory()->create()->assignRole(DefaultRole::Ppic->value);
+
+    $this->actingAs($ppic)
+        ->get(route('dashboard'))
+        ->assertSee('href="'.route('materials.index').'"', escape: false);
+});

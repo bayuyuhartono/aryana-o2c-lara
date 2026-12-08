@@ -4,11 +4,6 @@
 --}}
 @php
     $upcomingModules = [
-        __('Master Data') => [
-            'customer.read' => __('Customers'),
-            'material.read' => __('Materials'),
-            'product.read' => __('Products'),
-        ],
         __('Transactions') => [
             'quotation.read' => __('Quotations'),
             'purchase_order.read' => __('Purchase Orders'),
@@ -21,6 +16,14 @@
         ],
     ];
 
+    $masterDataLinks = array_filter(
+        [
+            'customers' => ['customer.read', __('Customers')],
+            'materials' => ['material.read', __('Materials')],
+            'products' => ['product.read', __('Products')],
+        ],
+        fn (array $link): bool => auth()->user()->can($link[0]),
+    );
 
     $canSeeUsers = auth()->user()->can('viewAny', App\Models\User::class);
     $canSeeRoles = auth()->user()->can('viewAny', App\Domains\Access\Models\Role::class);
@@ -46,6 +49,14 @@
         @endif
     @endforeach
 
+    @if ($masterDataLinks !== [])
+        <li class="menu-title mt-2">{{ __('Master Data') }}</li>
+        @foreach ($masterDataLinks as $resource => [$permission, $label])
+            <li>
+                <a href="{{ route($resource.'.index') }}" @class(['menu-active' => request()->routeIs($resource.'.*')])>{{ $label }}</a>
+            </li>
+        @endforeach
+    @endif
 
     @if ($canSeeUsers || $canSeeRoles)
         <li class="menu-title mt-2">{{ __('Settings') }}</li>

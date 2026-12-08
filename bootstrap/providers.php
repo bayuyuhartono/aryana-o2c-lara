@@ -2,6 +2,9 @@
 
 use App\Domains\Access\AccessServiceProvider;
 use App\Domains\Access\Providers\PermissionServiceProvider;
+use App\Domains\Customer\CustomerServiceProvider;
+use App\Domains\Material\MaterialServiceProvider;
+use App\Domains\Product\ProductServiceProvider;
 use App\Domains\Reporting\ReportingServiceProvider;
 use App\Domains\Shared\SharedServiceProvider;
 use App\Providers\AppServiceProvider;
@@ -9,6 +12,9 @@ use App\Providers\AppServiceProvider;
 return [
     AccessServiceProvider::class,
     PermissionServiceProvider::class,
+    CustomerServiceProvider::class,
+    MaterialServiceProvider::class,
+    ProductServiceProvider::class,
     ReportingServiceProvider::class,
     SharedServiceProvider::class,
     AppServiceProvider::class,

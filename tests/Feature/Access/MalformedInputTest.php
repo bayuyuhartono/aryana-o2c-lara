@@ -2,6 +2,8 @@
 
 use App\Domains\Access\Enums\DefaultRole;
 use App\Domains\Access\Models\Role;
+use App\Domains\Customer\Models\Customer;
+use App\Domains\Product\Models\Product;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -54,10 +56,14 @@ test('malformed role permissions are rejected without changing anything', functi
 ]);
 
 test('array values in text fields are rejected, not crashed on', function (string $routeName, string $field) {
+    $customer = Customer::factory()->create();
+    $product = Product::factory()->create();
     [$method, $url, $form] = match ($routeName) {
         'login' => ['post', route('login.store'), route('login')],
         'users' => ['post', route('users.store'), route('users.create')],
         'user update' => ['put', route('users.update', $this->user), route('users.edit', $this->user)],
+        'customers' => ['put', route('customers.update', $customer), route('customers.edit', $customer)],
+        'products' => ['put', route('products.update', $product), route('products.edit', $product)],
     };
 
     if ($routeName !== 'login') {
@@ -74,10 +80,39 @@ test('array values in text fields are rejected, not crashed on', function (strin
     ['users', 'email'],
     ['users', 'role_id'],
     ['user update', 'email'],
+    ['customers', 'code'],
+    ['customers', 'npwp'],
+    ['customers', 'shipping_address'],
+    ['customers', 'billing_address'],
+    ['products', 'code'],
+    ['products', 'standard_price'],
+    ['products', 'specification'],
+]);
+
+test('malformed BOM rows are rejected, not crashed on', function (mixed $items) {
+    $product = Product::factory()->create();
+    $payload = ['code' => 'TRL-X', 'name' => 'X', 'standard_price' => 1, 'items' => $items];
+
+    $this->actingAs($this->superAdmin)
+        ->putJson(route('products.update', $product), $payload)
+        ->assertUnprocessable();
+
+    $this->from(route('products.edit', $product))
+        ->followingRedirects()
+        ->put(route('products.update', $product), $payload)
+        ->assertOk();
+
+    expect($product->bomItems()->exists())->toBeFalse();
+})->with([
+    'items is a string' => ['broken'],
+    'row is a string' => [['broken']],
+    'array material' => [[['material_id' => ['1'], 'quantity' => '1']]],
+    'array quantity' => [[['material_id' => 1, 'quantity' => ['1']]]],
+    'array notes' => [[['material_id' => 1, 'quantity' => '1', 'notes' => ['x']]]],
 ]);
 
 test('array query parameters on list pages are ignored', function (string $routeName) {
     $this->actingAs($this->superAdmin)
         ->get(route($routeName, ['search' => ['x'], 'status' => ['y']]))
         ->assertOk();
-})->with(['users.index']);
+})->with(['users.index', 'customers.index', 'products.index']);
