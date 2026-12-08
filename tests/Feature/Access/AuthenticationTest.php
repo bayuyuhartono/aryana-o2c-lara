@@ -7,6 +7,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
+beforeEach(function () {
+    app()->setLocale('id');
+});
+
 test('guest can view the login page', function () {
     $this->get(route('login'))
         ->assertOk()
@@ -107,12 +111,12 @@ test('authenticated user cannot open the login page', function () {
 });
 
 test('the seeded super admin can log in', function () {
-    config(['app.super_admin.password' => 'Rahasia-Test#2026']);
+    config(['app.super_admin.password' => 'Secret-Test#2026']);
     $this->seed(SuperAdminSeeder::class);
 
     $this->post(route('login.store'), [
         'email' => config('app.super_admin.email'),
-        'password' => 'Rahasia-Test#2026',
+        'password' => 'Secret-Test#2026',
     ])->assertRedirect(route('dashboard', absolute: false));
 
     $this->assertAuthenticatedAs(User::query()->where('email', config('app.super_admin.email'))->sole());

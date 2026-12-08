@@ -41,6 +41,6 @@ class AuthenticatedSessionController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('success', 'Anda telah keluar.');
+        return redirect()->route('login')->with('success', __('You have been logged out.'));
     }
 }

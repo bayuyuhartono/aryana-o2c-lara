@@ -1,0 +1,13 @@
+{
+    "This data is still used by other documents. Deactivate it instead.": "Data masih dipakai di dokumen lain, nonaktifkan saja.",
+    "Quotation": "Quotation",
+    "Purchase Order": "Purchase Order",
+    "Delivery Note": "Surat Jalan",
+    "Invoice": "Invoice",
+    "Receipt": "Kwitansi",
+    "Fixed amount": "Nominal",
+    "Percentage": "Persen",
+    "VAT": "PPN",
+    "Income Tax Art. 23": "PPh 23",
+    "No :tax rate is effective on :date yet.": "Tarif :tax yang berlaku pada :date belum diatur."
+}

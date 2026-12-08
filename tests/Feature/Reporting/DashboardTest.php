@@ -5,6 +5,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
+beforeEach(function () {
+    app()->setLocale('id');
+});
+
 test('guest is redirected to the login page', function () {
     $this->get(route('dashboard'))->assertRedirect(route('login'));
 });

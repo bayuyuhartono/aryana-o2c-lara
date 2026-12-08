@@ -7,19 +7,19 @@ use Illuminate\Support\Facades\Hash;
 
 uses(RefreshDatabase::class);
 
-test('super admin dibuat dengan password dari env', function () {
+test('Super Admin is created with the password from the environment', function () {
     config([
         'app.super_admin.email' => 'admin@acm.test',
-        'app.super_admin.password' => 'Rahasia-Dari-Env-123',
+        'app.super_admin.password' => 'Secret-From-Env-123',
     ]);
 
     $this->seed(SuperAdminSeeder::class);
 
     $superAdmin = User::query()->where('email', 'admin@acm.test')->sole();
-    expect(Hash::check('Rahasia-Dari-Env-123', $superAdmin->password))->toBeTrue();
+    expect(Hash::check('Secret-From-Env-123', $superAdmin->password))->toBeTrue();
 });
 
-test('tanpa env, password memakai fallback di luar production', function () {
+test('without an environment password, the fallback is used outside production', function () {
     config(['app.super_admin.password' => null]);
 
     $this->seed(SuperAdminSeeder::class);
@@ -28,20 +28,20 @@ test('tanpa env, password memakai fallback di luar production', function () {
     expect(Hash::check(config('app.super_admin.fallback_password'), $superAdmin->password))->toBeTrue();
 });
 
-test('di production seeder menolak jalan tanpa password dari env', function () {
+test('in production, the seeder refuses to run without an environment password', function () {
     config(['app.super_admin.password' => null]);
     $this->app->detectEnvironment(fn () => 'production');
 
     app(SuperAdminSeeder::class)->run();
 })->throws(RuntimeException::class);
 
-test('menjalankan ulang seeder tidak menimpa password yang sudah diganti', function () {
+test('rerunning the seeder does not overwrite a changed password', function () {
     $this->seed(SuperAdminSeeder::class);
     $superAdmin = User::query()->where('email', config('app.super_admin.email'))->sole();
-    $superAdmin->update(['password' => 'Password-Baru-Admin-9']);
+    $superAdmin->update(['password' => 'New-Admin-Password-9']);
 
     $this->seed(SuperAdminSeeder::class);
 
-    expect(Hash::check('Password-Baru-Admin-9', $superAdmin->fresh()->password))->toBeTrue()
+    expect(Hash::check('New-Admin-Password-9', $superAdmin->fresh()->password))->toBeTrue()
         ->and(User::query()->where('email', config('app.super_admin.email'))->count())->toBe(1);
 });

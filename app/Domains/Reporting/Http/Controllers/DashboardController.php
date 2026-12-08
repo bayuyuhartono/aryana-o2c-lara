@@ -8,7 +8,7 @@ use Illuminate\View\View;
 class DashboardController extends Controller
 {
     /**
-     * Show the dashboard. KPI content is added in Fase 9.
+     * Show the dashboard. KPI content is added in phase 9.
      */
     public function __invoke(): View
     {

@@ -22,5 +22,7 @@ class ReportingServiceProvider extends ServiceProvider
     {
         Route::middleware('web')
             ->group(__DIR__.'/routes.php');
+
+        $this->loadJsonTranslationsFrom(__DIR__.'/lang');
     }
 }

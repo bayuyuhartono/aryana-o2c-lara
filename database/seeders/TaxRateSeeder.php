@@ -7,7 +7,7 @@ use App\Domains\Shared\Models\TaxRate;
 use Illuminate\Database\Seeder;
 
 /**
- * Tarif awal (keputusan #4): PPN 11% dan PPh 23 2%. Nilai awal masih perlu dikonfirmasi Finance klien.
+ * Initial rates (decision #4): VAT 11% and income tax art. 23 2%. Still to be confirmed by the client's finance team.
  */
 class TaxRateSeeder extends Seeder
 {
@@ -21,10 +21,18 @@ class TaxRateSeeder extends Seeder
         ];
 
         foreach ($initialRates as $taxType => $rate) {
-            TaxRate::query()->firstOrCreate(
-                ['tax_type' => $taxType, 'effective_from' => self::INITIAL_EFFECTIVE_FROM],
-                ['rate' => $rate],
-            );
+            $alreadySeeded = TaxRate::query()
+                ->where('tax_type', $taxType)
+                ->whereDate('effective_from', self::INITIAL_EFFECTIVE_FROM)
+                ->exists();
+
+            if (! $alreadySeeded) {
+                TaxRate::query()->create([
+                    'tax_type' => $taxType,
+                    'effective_from' => self::INITIAL_EFFECTIVE_FROM,
+                    'rate' => $rate,
+                ]);
+            }
         }
     }
 }

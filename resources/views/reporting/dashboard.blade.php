@@ -1,9 +1,9 @@
-<x-layouts.app title="Dashboard">
-    <x-ui.page-header title="Dashboard" :subtitle="'Selamat datang, '.auth()->user()->name.'.'" />
+<x-layouts.app :title="__('Dashboard')">
+    <x-ui.page-header :title="__('Dashboard')" :subtitle="__('Welcome, :name.', ['name' => auth()->user()->name])" />
 
     <div class="card border border-base-300 bg-base-100">
         <div class="card-body items-center p-10 text-center text-muted">
-            Ringkasan KPI dan pipeline dokumen akan tampil di sini.
+            {{ __('KPI summaries and the document pipeline will appear here.') }}
         </div>
     </div>
 </x-layouts.app>

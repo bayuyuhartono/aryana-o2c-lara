@@ -2,21 +2,20 @@
 
 namespace App\Domains\Shared\Concerns;
 
+use App\Domains\Shared\Support\AuditLog;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
 /**
- * Audit trail standar O2C (PRD §6): mencatat old/new value atribut fillable yang berubah,
- * user pelaku (causer, dari auth), dan waktu (created_at), di log "audit".
+ * Standard O2C audit trail (PRD §6): records old/new values of changed fillable attributes,
+ * the acting user (causer, from auth) and the time (created_at) in the "audit" log.
  *
- * Nilai tersimpan di activity_log.attribute_changes: ['old' => [...], 'attributes' => [...]].
- * Model boleh override auditLogOptions() untuk menyesuaikan atribut yang dicatat.
+ * Values are stored in activity_log.attribute_changes: ['old' => [...], 'attributes' => [...]].
+ * Models may override auditLogOptions() to choose the logged attributes.
  */
 trait LogsAuditTrail
 {
     use LogsActivity;
-
-    public const string AUDIT_LOG_NAME = 'audit';
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -26,7 +25,7 @@ trait LogsAuditTrail
     protected function auditLogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->useLogName(self::AUDIT_LOG_NAME)
+            ->useLogName(AuditLog::NAME)
             ->logFillable()
             ->logOnlyDirty()
             ->dontLogEmptyChanges();

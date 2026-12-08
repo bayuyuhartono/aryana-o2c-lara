@@ -13,8 +13,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
- * Tarif pajak dengan tanggal berlaku. Tarif dipakai mulai effective_from sampai ada baris
- * lebih baru untuk tax_type yang sama. Dokumen menyimpan snapshot tarifnya sendiri.
+ * Tax rate with an effective date. A rate applies from effective_from until a newer row exists
+ * for the same tax_type. Documents keep their own snapshot of the rate.
  *
  * @property TaxType $tax_type
  * @property string $rate

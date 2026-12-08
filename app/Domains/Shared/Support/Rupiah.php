@@ -7,8 +7,8 @@ use Brick\Math\BigNumber;
 use Brick\Math\RoundingMode;
 
 /**
- * Helper nominal Rupiah. Semua nominal disimpan dan dihitung dalam rupiah utuh (tanpa sen),
- * dibulatkan setengah ke atas, dan tidak pernah memakai float.
+ * Rupiah amount helper. All amounts are stored and calculated in whole rupiah (no cents),
+ * rounded half up, and never use floats.
  */
 final class Rupiah
 {
@@ -17,7 +17,7 @@ final class Rupiah
     public const RoundingMode ROUNDING = RoundingMode::HalfUp;
 
     /**
-     * Ubah angka (string/int/BigNumber) menjadi nominal rupiah utuh.
+     * Convert a number (string/int/BigNumber) to a whole rupiah amount.
      */
     public static function of(BigNumber|int|string $amount): BigDecimal
     {
@@ -30,7 +30,7 @@ final class Rupiah
     }
 
     /**
-     * Format untuk tampilan, mis. "Rp 1.234.567" atau "-Rp 1.500".
+     * Display format, e.g. "Rp 1.234.567" or "-Rp 1.500".
      */
     public static function format(BigNumber|int|string $amount): string
     {

@@ -125,11 +125,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Super Admin Awal
+    | Initial Super Admin
     |--------------------------------------------------------------------------
     |
-    | Dipakai SuperAdminSeeder. Di production SUPER_ADMIN_PASSWORD wajib diisi;
-    | fallback_password hanya untuk lingkungan lokal/dev.
+    | Used by SuperAdminSeeder. SUPER_ADMIN_PASSWORD is required in production;
+    | fallback_password is for local/dev environments only.
     |
     */
 

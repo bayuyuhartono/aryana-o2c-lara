@@ -9,12 +9,12 @@ use Brick\Math\BigNumber;
 use InvalidArgumentException;
 
 /**
- * Hitung subtotal, diskon, PPN, PPh 23, dan prorata diskon antar invoice tanpa float.
+ * Calculates subtotal, discount, VAT, income tax art. 23, and discount proration across invoices without floats.
  */
 class DocumentCalculator
 {
     /**
-     * Subtotal satu baris item: qty × harga satuan, dibulatkan ke rupiah utuh.
+     * Line subtotal: quantity × unit price, rounded to whole rupiah.
      */
     public function lineSubtotal(BigNumber|int|string $quantity, BigNumber|int|string $unitPrice): BigDecimal
     {
@@ -22,7 +22,7 @@ class DocumentCalculator
     }
 
     /**
-     * Hitung total dokumen. Tarif null berarti checkbox pajak itu tidak dicentang.
+     * Calculate document totals. A null rate means that tax checkbox is unchecked.
      *
      * @param  iterable<BigNumber|int|string>  $lineSubtotals
      */
@@ -56,18 +56,18 @@ class DocumentCalculator
     }
 
     /**
-     * Bagian diskon PO untuk satu invoice, prorata berdasarkan nilai dengan pembulatan kumulatif:
+     * The PO discount share for one invoice, prorated by value with cumulative rounding:
      *
-     *     share = round(D × (sebelumnya + invoice) / S) − round(D × sebelumnya / S)
+     *     share = round(D × (previous + invoice) / S) − round(D × previous / S)
      *
-     * D = diskon PO, S = subtotal PO, "sebelumnya" = total subtotal invoice yang sudah ditagih sebelum invoice ini.
-     * Karena D ≤ S, share tidak pernah melebihi subtotal invoice, dan begitu subtotal kumulatif = S
-     * jumlah semua share = D persis (invoice penutup otomatis menerima sisa pembulatan).
+     * D = PO discount, S = PO subtotal, "previous" = total subtotal of invoices billed before this one.
+     * Because D ≤ S, a share never exceeds its invoice subtotal, and once the cumulative subtotal = S
+     * the shares add up to exactly D (the closing invoice automatically absorbs the rounding remainder).
      *
-     * @param  BigNumber|int|string  $orderDiscount  Nominal diskon PO (sudah dalam rupiah, termasuk hasil diskon persen).
-     * @param  BigNumber|int|string  $previouslyInvoicedSubtotal  Total subtotal invoice PO ini sebelum invoice ini.
+     * @param  BigNumber|int|string  $orderDiscount  PO discount amount in rupiah, including the result of percentage discounts.
+     * @param  BigNumber|int|string  $previouslyInvoicedSubtotal  Total subtotal of invoices for this PO before the current invoice.
      *
-     * @throws InvalidArgumentException kalau diskon melebihi subtotal PO atau subtotal kumulatif melebihi subtotal PO.
+     * @throws InvalidArgumentException when the discount or the cumulative subtotal exceeds the PO subtotal.
      */
     public function discountShareForInvoice(
         BigNumber|int|string $orderDiscount,
@@ -81,11 +81,11 @@ class DocumentCalculator
         $cumulativeSubtotal = $previouslyInvoicedSubtotal->plus(Rupiah::of($invoiceSubtotal));
 
         if ($orderDiscount->isGreaterThan($orderSubtotal)) {
-            throw new InvalidArgumentException('Diskon PO melebihi subtotal PO.');
+            throw new InvalidArgumentException('The PO discount exceeds the PO subtotal.');
         }
 
         if ($cumulativeSubtotal->isGreaterThan($orderSubtotal)) {
-            throw new InvalidArgumentException('Subtotal invoice kumulatif melebihi subtotal PO.');
+            throw new InvalidArgumentException('The cumulative invoice subtotal exceeds the PO subtotal.');
         }
 
         return $this->cumulativeDiscount($orderDiscount, $orderSubtotal, $cumulativeSubtotal)
@@ -93,8 +93,8 @@ class DocumentCalculator
     }
 
     /**
-     * Prorata diskon ke beberapa invoice sekaligus, dengan urutan array sebagai urutan penagihan.
-     * Hasilnya sama dengan memanggil discountShareForInvoice() satu per satu.
+     * Prorate the discount across several invoices at once; the array order is the billing order.
+     * The result equals calling discountShareForInvoice() one invoice at a time.
      *
      * @param  list<BigNumber|int|string>  $invoiceSubtotals
      * @return list<BigDecimal>
@@ -119,7 +119,7 @@ class DocumentCalculator
     }
 
     /**
-     * round(D × subtotal kumulatif / S): total diskon yang semestinya sudah teralokasi sampai titik itu.
+     * round(D × cumulative subtotal / S): the discount that should be allocated up to that point.
      */
     private function cumulativeDiscount(BigDecimal $orderDiscount, BigDecimal $orderSubtotal, BigDecimal $cumulativeSubtotal): BigDecimal
     {

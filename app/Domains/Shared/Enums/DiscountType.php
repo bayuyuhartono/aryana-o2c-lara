@@ -10,8 +10,8 @@ enum DiscountType: string
     public function label(): string
     {
         return match ($this) {
-            self::Nominal => 'Nominal',
-            self::Percentage => 'Persen',
+            self::Nominal => __('Fixed amount'),
+            self::Percentage => __('Percentage'),
         };
     }
 }

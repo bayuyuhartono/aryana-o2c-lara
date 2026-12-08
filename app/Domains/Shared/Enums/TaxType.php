@@ -10,8 +10,8 @@ enum TaxType: string
     public function label(): string
     {
         return match ($this) {
-            self::Vat => 'PPN',
-            self::IncomeTax23 => 'PPh 23',
+            self::Vat => __('VAT'),
+            self::IncomeTax23 => __('Income Tax Art. 23'),
         };
     }
 }

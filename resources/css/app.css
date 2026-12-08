@@ -4,7 +4,7 @@
 }
 
 /*
- * Tema "acm" — palet Modern Corporate Blue (PRD §5.5). Light saja.
+ * "acm" theme: Modern Corporate Blue palette (PRD §5.5). Light only.
  */
 @plugin "daisyui/theme" {
     name: 'acm';
@@ -52,29 +52,29 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-    /* Teks sekunder / label (PRD §5.5) → `text-muted` */
+    /* Secondary text / labels (PRD §5.5) → `text-muted` */
     --color-muted: #64748b;
-    /* Soft highlight / badge BG (PRD §5.5) → `bg-highlight` */
+    /* Soft highlight / badge background (PRD §5.5) → `bg-highlight` */
     --color-highlight: #eff6ff;
 }
 
 /*
- * Override di luar @layer supaya menang atas layer daisyUI.
+ * Overrides live outside @layer so they win over daisyUI's layers.
  */
 
-/* Hover primary harus #1D4ED8 persis, bukan hasil penggelapan otomatis daisyUI. */
+/* Primary hover must be exactly #1D4ED8, not daisyUI's automatic darkening. */
 .btn-primary:hover:not(:disabled, .btn-disabled, .btn-ghost, .btn-link) {
     --btn-bg: #1d4ed8;
     --btn-border: #1d4ed8;
 }
 
-/* Menu aktif memakai warna primary (PRD: Active Menu #2563EB). */
+/* The active menu item uses the primary color (PRD: Active Menu #2563EB). */
 .menu {
     --menu-active-bg: var(--color-primary);
     --menu-active-fg: var(--color-primary-content);
 }
 
-/* Border input & tabel #E2E8F0; warna fokus dan error daisyUI tetap dipakai. */
+/* Input and table borders are #E2E8F0; daisyUI's focus and error colors still apply. */
 :is(.input, .select, .textarea):not(
         :focus,
         :focus-within,
@@ -89,7 +89,7 @@
     border-color: var(--color-base-300);
 }
 
-/* Badge soft primary memakai soft highlight #EFF6FF. */
+/* The soft primary badge uses the soft highlight #EFF6FF. */
 .badge-soft.badge-primary {
     background-color: var(--color-highlight);
 }

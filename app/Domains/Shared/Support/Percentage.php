@@ -7,7 +7,7 @@ use Brick\Math\BigNumber;
 use InvalidArgumentException;
 
 /**
- * Persentase 0–100, mis. tarif PPN 11 atau diskon 12,5.
+ * A percentage between 0 and 100, e.g. VAT rate 11 or discount 12.5.
  */
 final readonly class Percentage
 {
@@ -18,14 +18,14 @@ final readonly class Percentage
         $percentage = BigDecimal::of($value);
 
         if ($percentage->isNegative() || $percentage->isGreaterThan(100)) {
-            throw new InvalidArgumentException("Persentase harus di antara 0 dan 100, diberikan {$percentage}.");
+            throw new InvalidArgumentException("A percentage must be between 0 and 100, {$percentage} given.");
         }
 
         return new self($percentage);
     }
 
     /**
-     * Hitung persentase dari nominal, dibulatkan ke rupiah utuh.
+     * Apply the percentage to an amount, rounded to whole rupiah.
      */
     public function applyTo(BigNumber|int|string $amount): BigDecimal
     {

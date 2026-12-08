@@ -1,8 +1,8 @@
 <?php
 
+use App\Domains\Access\Models\Role;
 use Spatie\Permission\DefaultTeamResolver;
 use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
 
 return [
 
@@ -116,9 +116,12 @@ return [
     /*
      * When set to true, the method for checking permissions will be registered on the gate.
      * Set this to false if you want to implement custom logic for checking permissions.
+     *
+     * O2C: disabled. Replaced by Gate::before in App\Domains\Access\Providers\PermissionServiceProvider
+     * (active status, Super Admin, per-user overrides, then role permissions).
      */
 
-    'register_permission_check_method' => true,
+    'register_permission_check_method' => false,
 
     /*
      * When set to true, Laravel\Octane\Events\OperationTerminated event listener will be registered

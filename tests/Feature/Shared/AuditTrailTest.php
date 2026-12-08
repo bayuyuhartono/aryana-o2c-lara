@@ -7,7 +7,7 @@ use Spatie\Activitylog\Models\Activity;
 
 uses(RefreshDatabase::class);
 
-test('perubahan tarif pajak tercatat dengan nilai lama, nilai baru, dan user pelaku', function () {
+test('tax rate changes record the old value, new value, and acting user', function () {
     $taxRate = TaxRate::factory()->vat('11.00')->create();
     $finance = User::factory()->create();
 
@@ -23,7 +23,7 @@ test('perubahan tarif pajak tercatat dengan nilai lama, nilai baru, dan user pel
         ->and($activity->attribute_changes['attributes'])->toBe(['rate' => '12.00']);
 });
 
-test('simpan tanpa perubahan tidak menambah audit log', function () {
+test('saving without changes does not add an audit log entry', function () {
     $taxRate = TaxRate::factory()->create();
 
     $taxRate->update(['rate' => $taxRate->rate]);

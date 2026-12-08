@@ -2,14 +2,16 @@
 
 namespace Database\Seeders;
 
+use App\Domains\Access\Enums\DefaultRole;
+use App\Domains\Access\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
 /**
- * Akun Super Admin awal. Email/password dari env SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD
- * (lihat config/app.php → super_admin). Di production password wajib diisi lewat env.
- * Role Super Admin dipasang di Fase 1 (RBAC).
+ * Initial Super Admin account. Email/password come from SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD
+ * (see config/app.php → super_admin). In production the password must be set through env.
+ * The super-admin role is assigned only when the user has no role; a role changed in the UI is kept.
  */
 class SuperAdminSeeder extends Seeder
 {
@@ -19,7 +21,7 @@ class SuperAdminSeeder extends Seeder
 
         if (blank($password)) {
             if (app()->isProduction()) {
-                throw new RuntimeException('SUPER_ADMIN_PASSWORD wajib diisi di production.');
+                throw new RuntimeException('SUPER_ADMIN_PASSWORD must be set in production.');
             }
 
             $password = config('app.super_admin.fallback_password');
@@ -32,6 +34,12 @@ class SuperAdminSeeder extends Seeder
                 'name' => config('app.super_admin.name'),
                 'password' => $password,
             ])->save();
+        }
+
+        if ($superAdmin->roles()->doesntExist()) {
+            $superAdminRole = Role::findOrCreate(DefaultRole::SuperAdmin->value, 'web');
+            $superAdminRole->update(['display_name' => DefaultRole::SuperAdmin->displayName()]);
+            $superAdmin->syncRoles([$superAdminRole]);
         }
     }
 }

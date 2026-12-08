@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Nomor urut terakhir per jenis dokumen per bulan. Hanya diubah lewat GenerateDocumentNumber.
+ * Last sequence number per document type per month. Changed only by GenerateDocumentNumber.
  *
  * @property DocumentType $document_type
  * @property int $year

@@ -8,12 +8,12 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Ambil nomor dokumen berikutnya: KODE-ACM/YYYY/MM/XXX.
+ * Take the next document number: CODE-ACM/YYYY/MM/XXX.
  *
- * - Counter per jenis dokumen + tahun + bulan dari TANGGAL DOKUMEN (bukan tanggal input).
- * - Baris counter dikunci (lockForUpdate) di dalam transaksi, jadi dua issue bersamaan tidak dapat nomor sama.
- * - Panggil saat dokumen di-issue, bukan saat Draft. Nomor tidak pernah dipakai ulang; void membuat nomor bolong.
- * - Sebaiknya dipanggil di dalam transaksi issue dokumen, supaya nomor ikut rollback kalau issue gagal.
+ * - One counter per document type + year + month of the DOCUMENT DATE (not the entry date).
+ * - The counter row is locked (lockForUpdate) inside a transaction, so concurrent issues never get the same number.
+ * - Call it when a document is issued, not while it is a draft. Numbers are never reused; voiding leaves a gap.
+ * - Prefer calling it inside the issuing transaction so the number rolls back if issuing fails.
  */
 class GenerateDocumentNumber
 {

@@ -10,11 +10,13 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed data operasional. Jangan tambahkan akun contoh di sini; test memakai factory.
+     * Seed operational data. Never add sample accounts here; tests use factories.
      */
     public function run(): void
     {
         $this->call([
+            PermissionSeeder::class,
+            RoleSeeder::class,
             TaxRateSeeder::class,
             SuperAdminSeeder::class,
         ]);

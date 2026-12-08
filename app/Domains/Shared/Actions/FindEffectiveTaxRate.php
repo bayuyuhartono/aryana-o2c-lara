@@ -8,7 +8,7 @@ use App\Domains\Shared\Models\TaxRate;
 use Carbon\CarbonInterface;
 
 /**
- * Cari tarif pajak yang berlaku pada tanggal dokumen: baris dengan effective_from terbaru yang <= tanggal itu.
+ * Find the tax rate effective on a document date: the row with the latest effective_from <= that date.
  */
 class FindEffectiveTaxRate
 {

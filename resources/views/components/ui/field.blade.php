@@ -8,6 +8,9 @@
 
 @php
     $isPassword = $type === 'password';
+    // Flashed input can be an array when the request was tampered with.
+    $oldValue = old($name, $value);
+    $inputValue = is_array($oldValue) ? $value : $oldValue;
 @endphp
 
 <fieldset class="fieldset">
@@ -17,7 +20,7 @@
         id="{{ $attributes->get('id', $name) }}"
         name="{{ $name }}"
         type="{{ $type }}"
-        @unless ($isPassword) value="{{ old($name, $value) }}" @endunless
+        @unless ($isPassword) value="{{ $inputValue }}" @endunless
         @error($name) aria-invalid="true" aria-describedby="{{ $name }}-error" @enderror
         {{ $attributes->except('id')->class(['input w-full', 'input-error' => $errors->has($name)]) }}
     />

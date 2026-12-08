@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 /*
- * Route tiap domain didefinisikan di app/Domains/{Domain}/routes.php
- * dan di-load oleh service provider domain masing-masing.
+ * Each domain defines its routes in app/Domains/{Domain}/routes.php,
+ * loaded by that domain's service provider.
  */
 Route::redirect('/', '/dashboard');

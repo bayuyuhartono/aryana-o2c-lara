@@ -5,11 +5,11 @@ namespace App\Domains\Shared\Data;
 use Brick\Math\BigDecimal;
 
 /**
- * Hasil hitung total dokumen (Quotation, PO, Invoice). Semua nominal dalam rupiah utuh.
+ * Calculated document totals (Quotation, PO, Invoice). All amounts are whole rupiah.
  *
  * - taxBase (DPP) = subtotal - discountAmount
- * - grandTotal = taxBase + vatAmount (nilai yang tertera di dokumen)
- * - amountDue = grandTotal - incomeTax23Amount (yang dibayar klien, PPh 23 dipotong klien)
+ * - grandTotal = taxBase + vatAmount (the total printed on the document)
+ * - amountDue = grandTotal - incomeTax23Amount (paid by the customer, who withholds income tax art. 23)
  */
 final readonly class DocumentTotals
 {
@@ -24,7 +24,7 @@ final readonly class DocumentTotals
     ) {}
 
     /**
-     * Nilai siap simpan ke kolom decimal.
+     * Values ready to store in decimal columns.
      *
      * @return array{subtotal: string, discount_amount: string, tax_base: string, vat_amount: string, grand_total: string, income_tax_23_amount: string, amount_due: string}
      */

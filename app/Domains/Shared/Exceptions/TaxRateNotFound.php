@@ -10,10 +10,9 @@ class TaxRateNotFound extends Exception
 {
     public static function for(TaxType $taxType, CarbonInterface $date): self
     {
-        return new self(sprintf(
-            'Tarif %s yang berlaku pada %s belum diatur.',
-            $taxType->label(),
-            $date->toDateString(),
-        ));
+        return new self(__('No :tax rate is effective on :date yet.', [
+            'tax' => $taxType->label(),
+            'date' => $date->toDateString(),
+        ]));
     }
 }

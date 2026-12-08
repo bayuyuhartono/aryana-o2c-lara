@@ -3,7 +3,7 @@
 namespace App\Domains\Shared\Enums;
 
 /**
- * Jenis dokumen bernomor; value-nya adalah kode di depan nomor (KODE-ACM/YYYY/MM/XXX).
+ * Numbered document types; the value is the number prefix (CODE-ACM/YYYY/MM/XXX).
  */
 enum DocumentType: string
 {
@@ -16,11 +16,11 @@ enum DocumentType: string
     public function label(): string
     {
         return match ($this) {
-            self::Quotation => 'Quotation',
-            self::PurchaseOrder => 'Purchase Order',
-            self::DeliveryNote => 'Surat Jalan',
-            self::Invoice => 'Invoice',
-            self::Receipt => 'Kwitansi',
+            self::Quotation => __('Quotation'),
+            self::PurchaseOrder => __('Purchase Order'),
+            self::DeliveryNote => __('Delivery Note'),
+            self::Invoice => __('Invoice'),
+            self::Receipt => __('Receipt'),
         };
     }
 }

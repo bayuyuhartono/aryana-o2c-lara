@@ -10,7 +10,7 @@ use Brick\Math\BigNumber;
 use InvalidArgumentException;
 
 /**
- * Diskon dokumen: nominal rupiah atau persentase dari subtotal.
+ * Document discount: a fixed rupiah amount or a percentage of the subtotal.
  */
 final readonly class Discount
 {
@@ -24,7 +24,7 @@ final readonly class Discount
         $rupiah = Rupiah::of($amount);
 
         if ($rupiah->isNegative()) {
-            throw new InvalidArgumentException('Diskon nominal tidak boleh negatif.');
+            throw new InvalidArgumentException('A fixed discount may not be negative.');
         }
 
         return new self(DiscountType::Nominal, $rupiah);
@@ -44,9 +44,9 @@ final readonly class Discount
     }
 
     /**
-     * Nominal potongan untuk subtotal tertentu, dalam rupiah utuh.
+     * Discount amount for the given subtotal, in whole rupiah.
      *
-     * @throws InvalidArgumentException kalau diskon nominal melebihi subtotal.
+     * @throws InvalidArgumentException when a fixed discount exceeds the subtotal.
      */
     public function amountFor(BigDecimal $subtotal): BigDecimal
     {
@@ -56,7 +56,7 @@ final readonly class Discount
 
         if ($this->value->isGreaterThan($subtotal)) {
             throw new InvalidArgumentException(sprintf(
-                'Diskon %s melebihi subtotal %s.',
+                'The discount %s exceeds the subtotal %s.',
                 Rupiah::format($this->value),
                 Rupiah::format($subtotal),
             ));

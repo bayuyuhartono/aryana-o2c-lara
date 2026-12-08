@@ -5,13 +5,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-test('db:seed hanya membuat akun Super Admin, tanpa akun contoh', function () {
+test('db:seed creates only the Super Admin account, without a sample account', function () {
     $this->seed();
 
     expect(User::query()->pluck('email')->all())->toBe([config('app.super_admin.email')]);
 });
 
-test('akun contoh test@example.com tidak bisa login setelah db:seed', function () {
+test('sample account test@example.com cannot log in after db:seed', function () {
     $this->seed();
 
     $this->post(route('login.store'), [
@@ -22,13 +22,13 @@ test('akun contoh test@example.com tidak bisa login setelah db:seed', function (
     $this->assertGuest();
 });
 
-test('Super Admin hasil db:seed bisa login dengan password dari env', function () {
-    config(['app.super_admin.password' => 'Rahasia-Dari-Env-123']);
+test('the seeded Super Admin can log in with the password from the environment', function () {
+    config(['app.super_admin.password' => 'Secret-From-Env-123']);
     $this->seed();
 
     $this->post(route('login.store'), [
         'email' => config('app.super_admin.email'),
-        'password' => 'Rahasia-Dari-Env-123',
+        'password' => 'Secret-From-Env-123',
     ])->assertRedirect(route('dashboard', absolute: false));
 
     $this->assertAuthenticatedAs(User::query()->where('email', config('app.super_admin.email'))->sole());

@@ -3,18 +3,18 @@
 namespace App\Domains\Shared\Contracts;
 
 /**
- * Status dokumen yang bisa ditampilkan lewat <x-ui.status-badge :status="...">.
- * Biasanya diimplementasikan oleh enum status (QuotationStatus, InvoiceStatus, ...).
+ * A document status that can be rendered with <x-ui.status-badge :status="...">.
+ * Usually implemented by status enums (QuotationStatus, InvoiceStatus, ...).
  */
 interface HasStatusBadge
 {
     /**
-     * Teks yang tampil di badge, mis. "Lunas (Closed)".
+     * Translated badge text, e.g. __('Paid (Closed)').
      */
     public function label(): string;
 
     /**
-     * Class daisyUI untuk badge, mis. "badge-success".
+     * daisyUI badge class, e.g. "badge-success".
      */
     public function badgeClass(): string;
 }

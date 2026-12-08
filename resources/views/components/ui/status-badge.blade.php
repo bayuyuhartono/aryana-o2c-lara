@@ -1,7 +1,7 @@
 {{--
-    Pakai enum status:   <x-ui.status-badge :status="$invoice->status" />
-      (enum menyediakan label() dan badgeClass() yang mengembalikan class lengkap, mis. 'badge-success')
-    Atau manual:         <x-ui.status-badge tone="warning">Partial</x-ui.status-badge>
+    With a status enum:  <x-ui.status-badge :status="$invoice->status" />
+      (the enum implements HasStatusBadge: label() and badgeClass(), which returns a full class such as 'badge-success')
+    Manually:            <x-ui.status-badge tone="warning">{{ __('Partial') }}</x-ui.status-badge>
 --}}
 @props([
     'status' => null,

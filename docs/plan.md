@@ -74,6 +74,7 @@ Disusun oleh Narto (PM), 2026-12-09. Acuan: [prd.md](prd.md) dan keputusan di [p
 - Mode A4 PDF (dompdf). Tombol cetak mengikuti permission print.
 
 ### Fase 9 — Dashboard
+- Tentukan halaman tujuan setelah login untuk user tanpa `dashboard.read` (sampai fase ini dashboard hanya `auth`).
 - KPI cards §5.3, pipeline Quote → PO → SJ → Invoice → Closed, filter tanggal bebas + perbandingan YoY.
 
 ### Fase 10 — Laporan & Export
@@ -90,8 +91,8 @@ Disusun oleh Narto (PM), 2026-12-09. Acuan: [prd.md](prd.md) dan keputusan di [p
 | Fase | Status | Catatan QA |
 |---|---|---|
 | 0 Fondasi | PASS | QA ulang: 85 test hijau. Satu minor (test warna tema) di-waive PM. Lihat docs/qa/fase-0-hasil.md. |
-| 1 Access | Belum mulai | |
-| 2 Master Data | Belum mulai | |
+| 1 Access | Dikerjakan | sunyotok: engine permission. handoko: UI + manajemen user. Kontrak: docs/qa/fase-1-kontrak.md. |
+| 2 Master Data | Dikerjakan (backend) | sunyotok: backend paralel dengan UI Fase 1. Kontrak: docs/qa/fase-2-kontrak.md. UI oleh handoko setelah Fase 1. |
 | 3 Quotation | Belum mulai | |
 | 4 Purchase Order | Belum mulai | |
 | 5 Surat Jalan | Belum mulai | |
