@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: scaffold-invoice-domain
+expected_outcome: |
+  A new Invoice domain under app/Domains/Invoice with model, enum, action(s), controller, form requests, policy-free routes.php loaded by a registered InvoiceServiceProvider; factory in database/factories/Invoice linked via UseFactory/UseModel; Blade views in resources/views/invoice using daisyUI 5 classes and shared components; passing Pest tests in tests/Feature/Invoice.
+  Starting project fixture: base (see skill workspace notes).

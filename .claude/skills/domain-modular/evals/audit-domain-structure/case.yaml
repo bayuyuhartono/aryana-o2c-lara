@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: audit-domain-structure
+expected_outcome: |
+  A report listing the planted violations with file paths and fix suggestions, without modifying any project files.
+  Starting project fixture: violations (see skill workspace notes).

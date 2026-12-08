@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: confirm-order-creates-invoice
+expected_outcome: |
+  A ConfirmOrder action in the Order domain dispatches an OrderConfirmed event; a listener in the Invoice domain creates the draft invoice; the route is added to the Order domain routes.php; the show page gets a daisyUI button posting to it; tests cover the flow and pass.
+  Starting project fixture: order-invoice (see skill workspace notes).
