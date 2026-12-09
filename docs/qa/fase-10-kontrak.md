@@ -102,3 +102,9 @@ PRD menyebut "10 laporan", tetapi §5.4 berisi 9 laporan. Yang dibangun 9 lapora
 - Handoko: `Reporting/Reports/Contracts`, `Support`, `Http`, `ReportRegistry`, view `resources/views/reporting/reports/**`, sidebar, RoleSeeder + test hak, kontrak Fase 1, `LandingRoute`, dan laporan R1/R3/R4/R5.
 - Sunyotok: `Reporting/Reports/{R2,R6,R7,R8,R9}` beserta query dan test-nya.
 - Commit di branch masing-masing boleh. **Jangan merge ke main**; Narto yang merge.
+
+## Keputusan lanjutan (setelah jeda)
+
+1. **Baris total di export Excel:** label "Total" di kolom pertama selalu ditulis sebagai **teks**, apa pun tipe kolomnya. Sebelumnya laporan yang kolom pertamanya bertipe Date menghasilkan error 500. Handoko memperbaikinya di `ReportExport`, dengan test memakai fixture yang kolom pertamanya bertipe Date.
+2. **R7 tidak memakai filter periode.** Filternya hanya klien dan `as_of_date`. Filter periode bawaan (bulan ini) bisa menyembunyikan piutang lama, jadi "periode tanggal invoice (opsional)" di definisi R7 dihapus.
+3. **Ringkasan tambahan:** interface `Report` mendapat method opsional `summaries(ReportCriteria): list<ReportSummary>`, masing-masing berisi judul ditambah baris label → nilai dengan tipe kolom. Ringkasan ditampilkan di bawah baris total, di layar dan di kedua jenis export. Handoko membuat infrastrukturnya, dan Sunyotok memakainya untuk subtotal per metode R8.
