@@ -1,6 +1,6 @@
 # Brief QA — Fase 10 Laporan & Export
 
-Untuk: Jarwo (QA). Dari: Narto. Ikuti aturan hemat token (handover bagian 9).
+Untuk: Yono (QA). Dari: Narto. Ikuti aturan hemat token (handover bagian 9).
 
 **Lokasi kode:** repo utama, branch **`phase-10-integration`** (sudah di-checkout). **Jangan pindah branch** dan jangan mengubah kode.
 
@@ -9,10 +9,10 @@ Untuk: Jarwo (QA). Dari: Narto. Ikuti aturan hemat token (handover bagian 9).
 ## Perintah (sekali saja)
 
 ```
-DB_DATABASE=acm_o2c_test_jarwo php artisan test --parallel --processes=3 --compact
+DB_DATABASE=acm_o2c_test_yono php artisan test --parallel --processes=3 --compact
 ```
 
-**Batas CPU:** jangan memakai `--parallel` tanpa `--processes=3`. Selebihnya jalankan file test tertentu tanpa `--parallel`. Eksplorasi pakai DB sementara `acm_o2c_qa_jarwo` (DROP setelah selesai).
+**Batas CPU:** jangan memakai `--parallel` tanpa `--processes=3`. Selebihnya jalankan file test tertentu tanpa `--parallel`. Eksplorasi pakai DB sementara `acm_o2c_qa_yono` (DROP setelah selesai).
 
 ## Skenario
 

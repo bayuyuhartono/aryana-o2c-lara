@@ -11,6 +11,7 @@ Ditetapkan oleh Narto, 2026-12-09.
 | **Handoko** | t10 | Claude | Developer, condong ke web: controller, request, policy, middleware, Blade, UI, dan route. |
 | **Wardoyo** | t11 | Codex | QA. Memeriksa hasil tiap fase terhadap PRD, keputusan, kontrak, dan skill. Tidak mengubah kode. |
 | **Jarwo** | t14 | Antigravity | QA, mengambil alih pekerjaan Wardoyo (handover 2026-12-09, lihat `docs/qa/handover-qa.md`). Aturannya sama: tidak mengubah kode. DB test: `acm_o2c_test_jarwo`. |
+| **Yono** | t15 | Claude Code | QA, menggantikan Jarwo yang kehabisan kuota (2026-12-09). Onboarding lewat docs/qa/handover-qa.md, dengan nama dan DB diganti: acm_o2c_test_yono, DB sementara acm_o2c_qa_yono. Tidak mengubah kode. |
 
 Pembagian backend/web hanya titik awal. Pembagian sebenarnya ditetapkan Narto per fase berdasarkan kepemilikan file.
 
