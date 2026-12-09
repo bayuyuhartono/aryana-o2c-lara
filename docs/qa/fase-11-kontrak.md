@@ -87,3 +87,14 @@ Setiap cek harus diuji dengan test.
 - Karena ada SSH, deploy memakai `git pull` dan `composer` lewat SSH. Upload manual hanya sebagai cadangan.
 - Versi MySQL persisnya belum diketahui. Kemungkinan 8.0.x, sedangkan lokal memakai 9.7. Karena itu `app:preflight` harus menampilkan versi server DB dan **gagal kalau di bawah 8.0**. Fitur SQL yang dipakai juga tidak boleh di luar MySQL 8.0.
 - Cron diatur lewat menu Cron Jobs di hPanel. Path PHP dicek lewat SSH dengan `which php`.
+
+## Koreksi setelah QA (Yono: PASS, 4 minor)
+
+1. **Hak role bawaan setelah go-live (keputusan Narto).** `db:seed` (`DatabaseSeeder`) hanya dijalankan **sekali saat instalasi pertama**. Setelah produksi berjalan, setiap perubahan permission atau hak bawaan role (misalnya permission baru, atau role mendapat hak baru) dikirim sebagai **migration data** yang hanya menambah hak itu, sehingga ikut jalan lewat `migrate --force`. `RoleSeeder` tidak pernah dijalankan ulang di produksi karena `syncPermissions` akan menimpa perubahan admin. Produksi belum pernah di-deploy, jadi hak Fase 10 (`report.print` finance) cukup lewat seeder instalasi pertama. Aturan ini juga dicatat di `docs/team.md` dan di panduan deploy.
+2. **Panduan deploy:**
+   - jangan menghapus `SUPER_ADMIN_PASSWORD`; ganti nilainya dengan string acak panjang setelah password Super Admin diubah lewat UI;
+   - tambahkan `php -v` di SSH sebelum `composer install`, dengan cara memilih binary PHP 8.5 kalau CLI-nya berbeda;
+   - jelaskan cara `git clone` repo privat (deploy key, read-only).
+3. **Test audit revisi PO** diperkuat (Q1 LEMAH).
+4. **Nit yang ikut diperbaiki:** cabang ternary mati di C5, dan barrier konkurensi diganti dari berbasis waktu menjadi berbasis kesiapan, yaitu menunggu semua worker siap sebelum mulai.
+5. **Nit yang diterima, tidak diubah:** causer pada entri audit berantai (PO closed/reopened, dan sejenisnya) diambil dari sesi login. Semua aksi pengguna lewat HTTP, jadi causer selalu terisi. Dari CLI/tinker causer kosong, dan ini dicatat di matriks audit.

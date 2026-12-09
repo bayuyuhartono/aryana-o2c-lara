@@ -43,6 +43,10 @@ Laptop sempat panas karena dua agent menjalankan full suite paralel bersamaan.
 - **Jangan menjalankan full suite bersamaan dengan agent lain.** Sebelum full suite, minta giliran ke Narto, dan lapor setelah selesai.
 - Narto boleh menghentikan paksa test kalau CPU ≥ 90%. Test yang dihentikan paksa bukan kegagalan.
 
+## Hak akses setelah go-live
+
+Setelah produksi berjalan, `RoleSeeder` dan `PermissionSeeder` **tidak dijalankan ulang**, karena `syncPermissions` akan menimpa perubahan hak yang dibuat admin lewat UI. Permission baru, atau hak bawaan baru untuk sebuah role, ditulis sebagai **migration data** yang hanya menambah hak tersebut. Perubahan yang sama juga dimasukkan ke `RoleSeeder`, supaya instalasi baru tetap sama. Lihat koreksi di `docs/qa/fase-11-kontrak.md`.
+
 ## Alur per fase
 
 1. Narto menulis desain dan kontrak fase di `docs/qa/fase-N-kontrak.md` (kalau perlu), lalu membagi tugas.
