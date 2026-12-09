@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Invoice\Http\Controllers\InvoiceController;
+use App\Domains\Invoice\Http\Controllers\InvoicePrintController;
 use App\Domains\Invoice\Models\Invoice;
 use Illuminate\Support\Facades\Route;
 
@@ -15,5 +16,6 @@ Route::middleware('auth')->group(function (): void {
     Route::put('invoices/{invoice}', [InvoiceController::class, 'update'])->name('invoices.update');
     Route::delete('invoices/{invoice}', [InvoiceController::class, 'destroy'])->name('invoices.destroy')->can('delete', 'invoice');
     Route::post('invoices/{invoice}/issue', [InvoiceController::class, 'issue'])->name('invoices.issue')->can('update', 'invoice');
+    Route::get('invoices/{invoice}/print', InvoicePrintController::class)->name('invoices.print')->can('print', 'invoice');
     Route::post('invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('invoices.void')->can('void', 'invoice');
 });

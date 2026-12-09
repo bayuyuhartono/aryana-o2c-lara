@@ -52,5 +52,16 @@
     "rejection reason": "alasan penolakan",
     "Record payment": "Catat Pembayaran",
     "View payments": "Lihat Pembayaran",
-    "Remaining amount": "Sisa tagihan"
+    "Remaining amount": "Sisa tagihan",
+    "RECEIPT": "KWITANSI",
+    "Received from": "Telah terima dari",
+    "The sum of": "Uang sejumlah",
+    "For payment of": "Untuk pembayaran",
+    "Invoice :number": "Invoice :number",
+    "PO :number": "PO :number",
+    "settlement": "pelunasan",
+    "partial payment": "pembayaran sebagian",
+    "payment no. :n": "pembayaran ke-:n",
+    "Print receipt dot matrix": "Cetak Kwitansi Dot Matrix",
+    "Print receipt PDF (A4)": "Cetak Kwitansi PDF (A4)"
 }

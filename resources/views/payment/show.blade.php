@@ -11,6 +11,10 @@
     <x-ui.page-header :title="$title" :subtitle="$payment->customer->company_name">
         <div class="flex flex-wrap items-center justify-end gap-2">
             <a href="{{ route('payments.index') }}" class="btn btn-ghost btn-sm">{{ __('Back') }}</a>
+            @can('print', $payment)
+                <a href="{{ route('payments.receipt', ['payment' => $payment, 'mode' => 'dot-matrix']) }}" class="btn btn-ghost btn-sm" target="_blank">{{ __('Print receipt dot matrix') }}</a>
+                <a href="{{ route('payments.receipt', ['payment' => $payment, 'mode' => 'a4']) }}" class="btn btn-ghost btn-sm" target="_blank">{{ __('Print receipt PDF (A4)') }}</a>
+            @endcan
             @if ($isPending)
                 @can('update', $payment)
                     <a href="{{ route('payments.edit', $payment) }}" class="btn btn-ghost btn-sm">{{ __('Edit') }}</a>

@@ -2,6 +2,7 @@
 
 namespace App\Domains\Payment\Policies;
 
+use App\Domains\Payment\Enums\PaymentStatus;
 use App\Domains\Payment\Models\Payment;
 use App\Models\User;
 
@@ -44,5 +45,14 @@ class PaymentPolicy
     public function approve(User $user, Payment $payment): bool
     {
         return $user->can('payment.approve');
+    }
+
+    /**
+     * A receipt exists once a payment is verified; a voided one is printed as cancelled. Pending and
+     * rejected payments have no receipt number and cannot be printed.
+     */
+    public function print(User $user, Payment $payment): bool
+    {
+        return $user->can('payment.print') && in_array($payment->status, [PaymentStatus::Verified, PaymentStatus::Voided], true);
     }
 }
