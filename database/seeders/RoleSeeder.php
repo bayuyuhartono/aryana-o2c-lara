@@ -49,7 +49,7 @@ class RoleSeeder extends Seeder
             DefaultRole::SuperAdmin => [],
             DefaultRole::Sales => [
                 [PermissionModule::Quotation, $allActions],
-                [PermissionModule::PurchaseOrder, [PermissionAction::Create, PermissionAction::Read, PermissionAction::Update, PermissionAction::Approve, PermissionAction::Print]],
+                [PermissionModule::PurchaseOrder, $allActions],
                 [PermissionModule::Customer, [PermissionAction::Create, PermissionAction::Read, PermissionAction::Update]],
                 [PermissionModule::Product, $read],
                 [PermissionModule::Delivery, $read],

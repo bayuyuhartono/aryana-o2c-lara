@@ -25,4 +25,11 @@ class InvalidStatusTransition extends DomainException
             'status' => $status->label(),
         ]));
     }
+
+    public static function notRevisable(HasStatusBadge $status): self
+    {
+        return new self(__('Only issued documents can be revised; this document is ":status".', [
+            'status' => $status->label(),
+        ]));
+    }
 }

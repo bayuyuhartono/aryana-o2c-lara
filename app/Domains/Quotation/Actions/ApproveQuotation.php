@@ -23,6 +23,11 @@ class ApproveQuotation
     public function handle(Quotation $quotation, User $actor): Quotation
     {
         return $this->transition->handle($quotation, QuotationStatus::Approved, function (Quotation $locked) use ($actor): void {
+            // Converted may also move to Approved, but only through the purchase order listeners.
+            if ($locked->status !== QuotationStatus::Sent) {
+                throw InvalidStatusTransition::between($locked->status, QuotationStatus::Approved);
+            }
+
             if ($locked->isPastValidity()) {
                 throw ValidationException::withMessages(['valid_until' => __('The quotation has expired and cannot be approved.')]);
             }

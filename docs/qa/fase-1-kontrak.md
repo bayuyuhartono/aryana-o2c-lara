@@ -21,7 +21,7 @@ Slug role, dengan nama tampilan dalam kurung:
 | Role | Hak |
 |---|---|
 | `super-admin` (Super Admin / IT) | Semua hak, lewat `Gate::before`. |
-| `sales` (Sales / Admin Penjualan) | quotation: semua aksi. purchase_order: create, read, update, approve, print. customer: create, read, update. product: read. delivery, invoice, payment: read. dashboard: read. report: read. |
+| `sales` (Sales / Admin Penjualan) | quotation: semua aksi. purchase_order: create, read, update, delete, approve, print (delete ditambahkan di Fase 4 supaya Sales bisa menghapus draft PO). customer: create, read, update. product: read. delivery, invoice, payment: read. dashboard: read. report: read. |
 | `ppic` (Produksi / PPIC & Gudang) | product dan material: create, read, update, delete. `material.sync_master`. purchase_order: read, update. delivery: semua aksi. customer, quotation: read. dashboard: read. report: read. |
 | `finance` (Finance / Accounting) | invoice dan payment: semua aksi. delivery, purchase_order, customer, quotation, product, material: read. setting: read, update. dashboard: read. report: read. |
 | `management` (Manajemen / Direktur) | `read` di semua modul, plus report: print. |

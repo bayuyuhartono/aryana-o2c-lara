@@ -12,13 +12,16 @@ enum QuotationStatus: string implements HasStatusBadge
     case Rejected = 'rejected';
     case Expired = 'expired';
     case Voided = 'voided';
+    case Converted = 'converted';
 
     public function canTransitionTo(self $next): bool
     {
         return in_array($next, match ($this) {
             self::Draft => [self::Sent],
             self::Sent => [self::Approved, self::Rejected, self::Expired, self::Voided],
-            self::Approved => [self::Voided],
+            self::Approved => [self::Voided, self::Converted],
+            // Back to Approved when its purchase order draft is deleted or the order is voided.
+            self::Converted => [self::Approved],
             self::Rejected, self::Expired, self::Voided => [],
         }, true);
     }
@@ -32,6 +35,7 @@ enum QuotationStatus: string implements HasStatusBadge
             self::Rejected => __('Rejected'),
             self::Expired => __('Expired'),
             self::Voided => __('Voided'),
+            self::Converted => __('Converted'),
         };
     }
 
@@ -44,6 +48,7 @@ enum QuotationStatus: string implements HasStatusBadge
             self::Rejected => 'badge-error',
             self::Expired => 'badge-warning',
             self::Voided => 'badge-error',
+            self::Converted => 'badge-primary',
         };
     }
 }

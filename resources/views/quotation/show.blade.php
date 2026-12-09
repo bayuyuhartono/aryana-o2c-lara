@@ -27,7 +27,7 @@
             @endif
 
             @can('approve', $quotation)
-                @if ($quotation->status->canTransitionTo(QuotationStatus::Approved) && ! $quotation->isPastValidity())
+                @if ($quotation->status === QuotationStatus::Sent && ! $quotation->isPastValidity())
                     <x-ui.confirm-modal id="approve-quotation" :action="route('quotations.approve', $quotation)" method="POST"
                         :title="__('Mark as approved?')" :message="__('Record that the customer approved this quotation.')"
                         :trigger="__('Mark approved')" :confirm="__('Yes, approved')" trigger-class="btn btn-success btn-sm" confirm-class="btn btn-success" />
@@ -39,6 +39,21 @@
                     @include('quotation._reason-modal', ['id' => 'void-quotation', 'action' => route('quotations.void', $quotation), 'title' => __('Void quotation?'), 'trigger' => __('Void'), 'field' => 'void_reason', 'required' => true])
                 @endif
             @endcan
+
+            {{-- Routes owned by the purchase order domain. --}}
+            @if ($quotation->status === QuotationStatus::Approved)
+                @can('purchase_order.create')
+                    <form method="POST" action="{{ route('quotations.purchase-order.store', $quotation) }}">
+                        @csrf
+                        <button type="submit" class="btn btn-primary btn-sm">{{ __('Create PO') }}</button>
+                    </form>
+                @endcan
+            @endif
+            @if ($quotation->status === QuotationStatus::Converted)
+                @can('purchase_order.read')
+                    <a href="{{ route('quotations.purchase-order.show', $quotation) }}" class="btn btn-primary btn-sm">{{ __('View PO') }}</a>
+                @endcan
+            @endif
 
             @can('create', App\Domains\Quotation\Models\Quotation::class)
                 <form method="POST" action="{{ route('quotations.duplicate', $quotation) }}">

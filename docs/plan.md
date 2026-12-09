@@ -100,7 +100,7 @@ Fase 3–7 dikerjakan **1 developer** (full-stack per dokumen). Fase 8–10 dike
 | 1 Access | PASS (a4c732c) | QA #1: 1 minor (input rusak → 500), sudah diperbaiki; QA ulang PASS tanpa temuan. |
 | 2 Master Data | PASS | QA #1: 1 minor (key terjemahan duplikat), sudah diperbaiki; QA ulang PASS. Pagination belum dicek visual, dibawa ke QA Fase 3. |
 | 3 Quotation | PASS | QA #1: 1 major (pembulatan diskon saat duplikat), 1 minor (checkbox rusak); diperbaiki, QA ulang PASS. Pagination visual Fase 2 juga terverifikasi. |
-| 4 Purchase Order | Belum mulai | |
+| 4 Purchase Order | PASS | QA #1: 1 major (konflik BOM produk sama saat sinkron); diperbaiki, QA ulang PASS. Sinkron master berbasis baseline, status QT Converted, revisi -REVn. |
 | 5 Surat Jalan | Belum mulai | |
 | 6 Invoice | Belum mulai | |
 | 7 Pembayaran & Kwitansi | Belum mulai | |

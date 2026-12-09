@@ -5,7 +5,6 @@
 @php
     $upcomingModules = [
         __('Transactions') => [
-            'purchase_order.read' => __('Purchase Orders'),
             'delivery.read' => __('Delivery Notes'),
             'invoice.read' => __('Invoices'),
             'payment.read' => __('Payments'),
@@ -33,17 +32,26 @@
         <a href="{{ route('dashboard') }}" @class(['menu-active' => request()->routeIs('dashboard')])>{{ __('Dashboard') }}</a>
     </li>
 
-    @can('quotation.read')
+    @php($transactionLinks = array_filter(
+        [
+            'quotations' => ['quotation.read', __('Quotations')],
+            'purchase-orders' => ['purchase_order.read', __('Purchase Orders')],
+        ],
+        fn (array $link): bool => auth()->user()->can($link[0]),
+    ))
+    @if ($transactionLinks !== [])
         <li class="menu-title mt-2">{{ __('Transactions') }}</li>
-        <li>
-            <a href="{{ route('quotations.index') }}" @class(['menu-active' => request()->routeIs('quotations.*')])>{{ __('Quotations') }}</a>
-        </li>
-    @endcan
+        @foreach ($transactionLinks as $resource => [$permission, $label])
+            <li>
+                <a href="{{ route($resource.'.index') }}" @class(['menu-active' => request()->routeIs($resource.'.*')])>{{ $label }}</a>
+            </li>
+        @endforeach
+    @endif
 
     @foreach ($upcomingModules as $group => $items)
         @php($visibleItems = array_filter($items, fn (string $label, string $permission): bool => auth()->user()->can($permission), ARRAY_FILTER_USE_BOTH))
         @if ($visibleItems !== [])
-            @unless ($group === __('Transactions') && auth()->user()->can('quotation.read'))
+            @unless ($group === __('Transactions') && $transactionLinks !== [])
                 <li class="menu-title mt-2">{{ $group }}</li>
             @endunless
             @foreach ($visibleItems as $label)

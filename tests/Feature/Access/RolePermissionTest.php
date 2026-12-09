@@ -50,7 +50,7 @@ test('default role permissions match the contract and other permissions are reje
 })->with([
     'sales' => [DefaultRole::Sales, permissionNames([
         'quotation' => ['create', 'read', 'update', 'delete', 'approve', 'print'],
-        'purchase_order' => ['create', 'read', 'update', 'approve', 'print'],
+        'purchase_order' => ['create', 'read', 'update', 'delete', 'approve', 'print'],
         'customer' => ['create', 'read', 'update'],
         'product' => ['read'],
         'delivery' => ['read'],

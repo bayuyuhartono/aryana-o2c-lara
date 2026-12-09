@@ -12,5 +12,6 @@
     "No :tax rate is effective on :date yet.": "Tarif :tax yang berlaku pada :date belum diatur.",
     "A document with status \":from\" cannot be changed to \":to\".": "Dokumen berstatus \":from\" tidak bisa diubah menjadi \":to\".",
     "Only drafts can be changed or deleted; this document is \":status\".": "Hanya draft yang bisa diubah atau dihapus; dokumen ini berstatus \":status\".",
-    "A reason is required to void a document.": "Alasan wajib diisi untuk void dokumen."
+    "A reason is required to void a document.": "Alasan wajib diisi untuk void dokumen.",
+    "Only issued documents can be revised; this document is \":status\".": "Hanya dokumen terbit yang bisa direvisi; dokumen ini berstatus \":status\"."
 }
