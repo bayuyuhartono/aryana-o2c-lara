@@ -15,7 +15,7 @@
         @enderror
     </td>
     <td class="align-top">
-        <input type="number" step="0.0001" min="0.0001" name="items[{{ $index }}][quantity]" value="{{ $row['quantity'] ?? '' }}" aria-label="{{ __('Quantity') }}" @class(['input input-sm w-32', 'input-error' => $errors->has("items.{$index}.quantity")]) />
+        <input type="number" step="0.0001" min="0.0001" name="items[{{ $index }}][quantity]" value="{{ $row['quantity'] ?? '' }}" aria-label="{{ __('Quantity per unit') }}" @class(['input input-sm w-32', 'input-error' => $errors->has("items.{$index}.quantity")]) />
         @error("items.{$index}.quantity")
             <p class="text-xs text-error">{{ $message }}</p>
         @enderror

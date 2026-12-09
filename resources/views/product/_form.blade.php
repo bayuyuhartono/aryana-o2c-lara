@@ -26,7 +26,7 @@
         <thead>
             <tr>
                 <th>{{ __('Material') }}</th>
-                <th>{{ __('Quantity') }}</th>
+                <th>{{ __('Quantity per unit') }}</th>
                 <th>{{ __('Notes') }}</th>
                 <th><span class="sr-only">{{ __('Actions') }}</span></th>
             </tr>

@@ -35,7 +35,7 @@
             <x-slot:head>
                 <th>{{ __('Code') }}</th>
                 <th>{{ __('Material') }}</th>
-                <th class="text-right">{{ __('Quantity') }}</th>
+                <th class="text-right">{{ __('Quantity per unit') }}</th>
                 <th>{{ __('Unit') }}</th>
                 <th class="text-right">{{ __('Latest unit price') }}</th>
                 <th class="text-right">{{ __('Subtotal') }}</th>

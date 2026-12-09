@@ -102,5 +102,7 @@
     "code": "kode",
     "of": "dari",
     "results": "data",
-    "to": "sampai"
+    "to": "sampai",
+    "Quantity": "Jumlah",
+    "Quantity per unit": "Takaran per unit"
 }
