@@ -133,7 +133,7 @@ test('status transitions follow the contract', function (PurchaseOrderStatus $fr
 })->with([
     [PurchaseOrderStatus::Draft, [PurchaseOrderStatus::Issued]],
     [PurchaseOrderStatus::Issued, [PurchaseOrderStatus::Closed, PurchaseOrderStatus::Voided]],
-    [PurchaseOrderStatus::Closed, []],
+    [PurchaseOrderStatus::Closed, [PurchaseOrderStatus::Issued]],
     [PurchaseOrderStatus::Voided, []],
 ]);
 

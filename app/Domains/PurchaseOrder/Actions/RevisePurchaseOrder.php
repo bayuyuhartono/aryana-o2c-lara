@@ -30,6 +30,7 @@ class RevisePurchaseOrder
         private CalculatePurchaseOrderTotals $calculateTotals,
         private SyncPurchaseOrderToMasterData $syncToMasterData,
         private ResolveDeliveryStatus $resolveDeliveryStatus,
+        private ResolvePurchaseOrderClosure $resolveClosure,
     ) {}
 
     /**
@@ -88,6 +89,9 @@ class RevisePurchaseOrder
                 $before['delivery_status'] = $previousDeliveryStatus->value;
                 $after['delivery_status'] = $deliveryStatus->value;
             }
+
+            // Lower quantities can make an order that was only waiting on them settled.
+            $this->resolveClosure->handle($locked);
 
             $this->syncToMasterData->handle($locked, $actor);
 

@@ -27,6 +27,11 @@ class VoidInvoice
         }
 
         return $this->transition->handle($invoice, InvoiceDocumentStatus::Voided, DeliveryInvoiceStatus::Uninvoiced, function (Invoice $locked) use ($actor, $reason): void {
+            // A closed invoice can only be voided when it never had anything to pay.
+            if ($locked->status === InvoiceDocumentStatus::Closed && ! $locked->isVoidable()) {
+                throw InvalidStatusTransition::between($locked->status, InvoiceDocumentStatus::Voided);
+            }
+
             if ($locked->paid_amount > 0) {
                 throw ValidationException::withMessages(['void_reason' => __('An invoice with payments cannot be voided.')]);
             }

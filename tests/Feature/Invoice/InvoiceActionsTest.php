@@ -32,7 +32,7 @@ test('status transitions follow the contract', function (InvoiceDocumentStatus $
     [InvoiceDocumentStatus::Draft, [InvoiceDocumentStatus::Issued]],
     [InvoiceDocumentStatus::Issued, [InvoiceDocumentStatus::PartiallyPaid, InvoiceDocumentStatus::Closed, InvoiceDocumentStatus::Voided]],
     [InvoiceDocumentStatus::PartiallyPaid, [InvoiceDocumentStatus::Issued, InvoiceDocumentStatus::Closed]],
-    [InvoiceDocumentStatus::Closed, [InvoiceDocumentStatus::Issued, InvoiceDocumentStatus::PartiallyPaid]],
+    [InvoiceDocumentStatus::Closed, [InvoiceDocumentStatus::Issued, InvoiceDocumentStatus::PartiallyPaid, InvoiceDocumentStatus::Voided]],
     [InvoiceDocumentStatus::Voided, []],
 ]);
 
@@ -47,7 +47,7 @@ test('actions refuse illegal transitions', function (string $state, Closure $act
     $invoice = Invoice::factory()->{$state}()->create();
 
     expect(fn () => $action($invoice, $this->s['finance']))->toThrow(InvalidStatusTransition::class);
-})->with(['issued', 'voided'])->with([
+})->with(['issued', 'closed', 'voided'])->with([
     'update' => [fn ($invoice) => app(UpdateInvoiceDraft::class)->handle($invoice, ['delivery_note_ids' => []])],
     'delete' => [fn ($invoice) => app(DeleteInvoiceDraft::class)->handle($invoice)],
     'issue' => [fn ($invoice, $user) => app(IssueInvoice::class)->handle($invoice, $user)],
@@ -78,6 +78,11 @@ test('editing a draft rebuilds the lines from the chosen delivery notes', functi
     expect($draft->fresh())->billing_address->toBe('Jl. Tagih 2')->subtotal->toBe(6_999_999)
         ->and($draft->items()->count())->toBe(3)
         ->and($draft->deliveryNotes()->pluck('delivery_notes.id')->all())->toBe([$this->s['sj2']->id, $this->s['sj3']->id]);
+});
+
+test('an invoice with something to pay is issued as Issued', function () {
+    expect(issuedInvoice($this->s, [$this->s['sj1']])->status)->toBe(InvoiceDocumentStatus::Issued)
+        ->and($this->s['order']->fresh()->open_invoice_count)->toBe(1);
 });
 
 test('issuing sets number, due date and snapshots, and later master changes do not touch them', function () {

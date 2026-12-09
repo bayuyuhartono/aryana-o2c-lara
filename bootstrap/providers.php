@@ -6,6 +6,7 @@ use App\Domains\Customer\CustomerServiceProvider;
 use App\Domains\Delivery\DeliveryServiceProvider;
 use App\Domains\Invoice\InvoiceServiceProvider;
 use App\Domains\Material\MaterialServiceProvider;
+use App\Domains\Payment\PaymentServiceProvider;
 use App\Domains\Product\ProductServiceProvider;
 use App\Domains\PurchaseOrder\PurchaseOrderServiceProvider;
 use App\Domains\Quotation\QuotationServiceProvider;
@@ -20,6 +21,7 @@ return [
     DeliveryServiceProvider::class,
     InvoiceServiceProvider::class,
     MaterialServiceProvider::class,
+    PaymentServiceProvider::class,
     ProductServiceProvider::class,
     PurchaseOrderServiceProvider::class,
     QuotationServiceProvider::class,

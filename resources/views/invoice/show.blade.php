@@ -22,7 +22,18 @@
                     <x-ui.confirm-modal id="delete-invoice" :action="route('invoices.destroy', $invoice)" :trigger="__('Delete draft')" />
                 @endcan
             @endif
-            @if ($invoice->status === InvoiceDocumentStatus::Issued && $invoice->paid_amount === 0)
+            {{-- Routes owned by the payment domain. --}}
+            @if (in_array($invoice->status, [InvoiceDocumentStatus::Issued, InvoiceDocumentStatus::PartiallyPaid], true))
+                @can('payment.create')
+                    <a href="{{ route('payments.create', $invoice) }}" class="btn btn-sm">{{ __('Record payment') }}</a>
+                @endcan
+            @endif
+            @if ($invoice->status !== InvoiceDocumentStatus::Draft)
+                @can('payment.read')
+                    <a href="{{ route('payments.index', ['invoice_id' => $invoice->id]) }}" class="btn btn-ghost btn-sm">{{ __('View payments') }}</a>
+                @endcan
+            @endif
+            @if ($invoice->isVoidable())
                 @can('void', $invoice)
                     @include('quotation._reason-modal', ['id' => 'void-invoice', 'action' => route('invoices.void', $invoice), 'title' => __('Void invoice?'), 'trigger' => __('Void'), 'field' => 'void_reason', 'required' => true])
                 @endcan
@@ -63,6 +74,7 @@
                 </dd>
             </div>
             <div><dt class="text-muted">{{ __('Paid amount') }}</dt><dd class="font-medium">{{ Rupiah::format($invoice->paid_amount) }}</dd></div>
+            <div><dt class="text-muted">{{ __('Remaining amount') }}</dt><dd class="font-medium">{{ Rupiah::format(max(0, $invoice->amount_due - $invoice->paid_amount)) }}</dd></div>
             <div><dt class="text-muted">{{ __('NPWP') }}</dt><dd>{{ $customer['npwp'] ?? '—' }}</dd></div>
             <div><dt class="text-muted">{{ __('Created by') }}</dt><dd>{{ $invoice->createdBy?->name ?? '—' }}</dd></div>
             <div class="sm:col-span-4"><dt class="text-muted">{{ __('Billing address') }}</dt><dd class="whitespace-pre-line">{{ $invoice->billing_address }}</dd></div>

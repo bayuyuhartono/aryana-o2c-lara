@@ -16,7 +16,9 @@ enum PurchaseOrderStatus: string implements HasStatusBadge
         return in_array($next, match ($this) {
             self::Draft => [self::Issued],
             self::Issued => [self::Closed, self::Voided],
-            self::Closed, self::Voided => [],
+            // Reopened automatically when a payment is voided or a delivery or invoice changes.
+            self::Closed => [self::Issued],
+            self::Voided => [],
         }, true);
     }
 

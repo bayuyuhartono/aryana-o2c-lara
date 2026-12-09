@@ -4,6 +4,7 @@ namespace App\Domains\PurchaseOrder\Listeners;
 
 use App\Domains\Delivery\Events\DeliveredQuantitiesChanged;
 use App\Domains\PurchaseOrder\Actions\ResolveDeliveryStatus;
+use App\Domains\PurchaseOrder\Actions\ResolvePurchaseOrderClosure;
 use App\Domains\PurchaseOrder\Models\PurchaseOrder;
 use App\Domains\Shared\Support\AuditLog;
 
@@ -13,7 +14,10 @@ use App\Domains\Shared\Support\AuditLog;
  */
 class RefreshPurchaseOrderDelivery
 {
-    public function __construct(private ResolveDeliveryStatus $resolveDeliveryStatus) {}
+    public function __construct(
+        private ResolveDeliveryStatus $resolveDeliveryStatus,
+        private ResolvePurchaseOrderClosure $resolveClosure,
+    ) {}
 
     public function handle(DeliveredQuantitiesChanged $event): void
     {
@@ -29,16 +33,18 @@ class RefreshPurchaseOrderDelivery
         $previous = $purchaseOrder->delivery_status;
         $status = $this->resolveDeliveryStatus->handle($purchaseOrder);
 
-        if ($status === $previous) {
-            return;
+        if ($status !== $previous) {
+            $purchaseOrder->forceFill(['delivery_status' => $status])->saveQuietly();
         }
 
-        $purchaseOrder->forceFill(['delivery_status' => $status])->saveQuietly();
+        if ($status !== $previous) {
+            activity(AuditLog::NAME)
+                ->performedOn($purchaseOrder)
+                ->event('delivery_status_changed')
+                ->withChanges(['old' => ['delivery_status' => $previous->value], 'attributes' => ['delivery_status' => $status->value]])
+                ->log("Purchase order {$purchaseOrder->display_number} delivery status {$status->value}");
+        }
 
-        activity(AuditLog::NAME)
-            ->performedOn($purchaseOrder)
-            ->event('delivery_status_changed')
-            ->withChanges(['old' => ['delivery_status' => $previous->value], 'attributes' => ['delivery_status' => $status->value]])
-            ->log("Purchase order {$purchaseOrder->display_number} delivery status {$status->value}");
+        $this->resolveClosure->handle($purchaseOrder);
     }
 }

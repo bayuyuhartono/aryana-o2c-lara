@@ -71,6 +71,18 @@ class Invoice extends Model
     }
 
     /**
+     * Can still be voided: issued and unpaid, or closed because there was nothing to pay (amount due 0).
+     */
+    public function isVoidable(): bool
+    {
+        return $this->paid_amount === 0 && match ($this->status) {
+            InvoiceDocumentStatus::Issued => true,
+            InvoiceDocumentStatus::Closed => $this->amount_due === 0,
+            default => false,
+        };
+    }
+
+    /**
      * Past its due date and still waiting for payment.
      */
     public function isOverdue(): bool

@@ -23,6 +23,7 @@ class IssueInvoice
         private BuildInvoiceLines $buildLines,
         private CalculateInvoiceTotals $calculateTotals,
         private GenerateDocumentNumber $generateNumber,
+        private ResolveInvoicePaymentStatus $resolveStatus,
     ) {}
 
     /**
@@ -36,6 +37,11 @@ class IssueInvoice
     public function handle(Invoice $invoice, User $actor): Invoice
     {
         return $this->transition->handle($invoice, InvoiceDocumentStatus::Issued, DeliveryInvoiceStatus::Invoiced, function (Invoice $locked, PurchaseOrder $purchaseOrder, Collection $notes) use ($actor): void {
+            // Closed and PartiallyPaid may move back to Issued, but only through payments, never by issuing.
+            if ($locked->status !== InvoiceDocumentStatus::Draft) {
+                throw InvalidStatusTransition::between($locked->status, InvoiceDocumentStatus::Issued);
+            }
+
             if ($purchaseOrder->status !== PurchaseOrderStatus::Issued) {
                 throw ValidationException::withMessages(['purchase_order' => __('Invoices can only be issued for an issued purchase order.')]);
             }
@@ -68,6 +74,6 @@ class IssueInvoice
                 'issued_at' => now(),
                 'issued_by' => $actor->id,
             ]);
-        }, $actor);
+        }, $actor, fn (Invoice $locked): InvoiceDocumentStatus => $this->resolveStatus->handle($locked->paid_amount, $locked->amount_due));
     }
 }

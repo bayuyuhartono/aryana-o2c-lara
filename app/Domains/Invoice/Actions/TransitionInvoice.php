@@ -7,6 +7,7 @@ use App\Domains\Delivery\Models\DeliveryNote;
 use App\Domains\Invoice\Enums\InvoiceDocumentStatus;
 use App\Domains\Invoice\Events\DeliveryNotesInvoiceStatusChanged;
 use App\Domains\Invoice\Events\InvoicedQuantitiesChanged;
+use App\Domains\Invoice\Events\OpenInvoiceCountChanged;
 use App\Domains\Invoice\Models\Invoice;
 use App\Domains\PurchaseOrder\Models\PurchaseOrder;
 use App\Domains\Shared\Exceptions\InvalidStatusTransition;
@@ -23,16 +24,17 @@ use Illuminate\Support\Facades\DB;
  */
 class TransitionInvoice
 {
-    public function __construct(private CalculateInvoicedQuantities $invoiced) {}
+    public function __construct(private CalculateInvoicedQuantities $invoiced, private CountOpenInvoices $countOpenInvoices) {}
 
     /**
      * @param  Closure(Invoice, PurchaseOrder, Collection<int, DeliveryNote>): void  $prepare  Runs after the transition check, inside all locks.
+     * @param  Closure(Invoice): InvoiceDocumentStatus|null  $finalStatus  Decides the status actually saved once prepare has run (an invoice with nothing to pay is issued straight to Closed).
      *
      * @throws InvalidStatusTransition
      */
-    public function handle(Invoice $invoice, InvoiceDocumentStatus $next, DeliveryInvoiceStatus $noteStatus, Closure $prepare, User $actor): Invoice
+    public function handle(Invoice $invoice, InvoiceDocumentStatus $next, DeliveryInvoiceStatus $noteStatus, Closure $prepare, User $actor, ?Closure $finalStatus = null): Invoice
     {
-        return DB::transaction(function () use ($invoice, $next, $noteStatus, $prepare, $actor): Invoice {
+        return DB::transaction(function () use ($invoice, $next, $noteStatus, $prepare, $actor, $finalStatus): Invoice {
             $purchaseOrder = PurchaseOrder::query()->lockForUpdate()->findOrFail($invoice->purchase_order_id);
             $noteIds = DB::table('invoice_delivery_notes')->where('invoice_id', $invoice->getKey())->orderBy('delivery_note_id')->pluck('delivery_note_id');
             $notes = DeliveryNote::query()->whereKey($noteIds)->orderBy('id')->lockForUpdate()->get();
@@ -44,7 +46,8 @@ class TransitionInvoice
             }
 
             $prepare($locked, $purchaseOrder, $notes);
-            $locked->forceFill(['status' => $next]);
+            $final = $finalStatus === null ? $next : $finalStatus($locked);
+            $locked->forceFill(['status' => $final]);
             $changed = array_keys($locked->getDirty());
             $old = collect($changed)->mapWithKeys(fn (string $key): array => [$key => $locked->getRawOriginal($key)])->all();
             $new = collect($changed)->mapWithKeys(fn (string $key): array => [$key => $locked->getAttributes()[$key]])->all();
@@ -52,14 +55,15 @@ class TransitionInvoice
 
             $totals = $this->invoiced->totals($purchaseOrder);
             InvoicedQuantitiesChanged::dispatch($purchaseOrder->id, $this->invoiced->handle($purchaseOrder), $totals['subtotal'], $totals['discount']);
+            OpenInvoiceCountChanged::dispatch($purchaseOrder->id, $this->countOpenInvoices->handle($purchaseOrder));
             DeliveryNotesInvoiceStatusChanged::dispatch($notes->mapWithKeys(fn (DeliveryNote $note): array => [$note->id => $noteStatus])->all());
 
             activity(AuditLog::NAME)
                 ->performedOn($locked)
                 ->causedBy($actor)
-                ->event($next->value)
+                ->event($final->value)
                 ->withChanges(['old' => $old, 'attributes' => $new])
-                ->log('Invoice '.($locked->number ?? "#{$locked->id}")." {$next->value}");
+                ->log('Invoice '.($locked->number ?? "#{$locked->id}")." {$final->value}");
 
             return $locked;
         });

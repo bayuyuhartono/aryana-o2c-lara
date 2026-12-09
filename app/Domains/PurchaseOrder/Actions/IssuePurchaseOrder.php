@@ -30,6 +30,11 @@ class IssuePurchaseOrder
             $purchaseOrder,
             PurchaseOrderStatus::Issued,
             function (PurchaseOrder $locked) use ($actor): void {
+                // Closed may move back to Issued, but only through the closing rules, never by issuing.
+                if ($locked->status !== PurchaseOrderStatus::Draft) {
+                    throw InvalidStatusTransition::between($locked->status, PurchaseOrderStatus::Issued);
+                }
+
                 $customer = $locked->customer;
                 $items = $locked->items()->with('product')->get();
                 $errors = [];

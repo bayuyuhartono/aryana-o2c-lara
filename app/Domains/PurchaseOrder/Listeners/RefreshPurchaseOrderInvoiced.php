@@ -3,6 +3,7 @@
 namespace App\Domains\PurchaseOrder\Listeners;
 
 use App\Domains\Invoice\Events\InvoicedQuantitiesChanged;
+use App\Domains\PurchaseOrder\Actions\ResolvePurchaseOrderClosure;
 use App\Domains\PurchaseOrder\Models\PurchaseOrder;
 use App\Domains\PurchaseOrder\Models\PurchaseOrderItem;
 
@@ -12,6 +13,8 @@ use App\Domains\PurchaseOrder\Models\PurchaseOrderItem;
  */
 class RefreshPurchaseOrderInvoiced
 {
+    public function __construct(private ResolvePurchaseOrderClosure $resolveClosure) {}
+
     public function handle(InvoicedQuantitiesChanged $event): void
     {
         PurchaseOrder::query()->whereKey($event->purchaseOrderId)->update([
@@ -26,5 +29,7 @@ class RefreshPurchaseOrderInvoiced
                 ->where('invoiced_quantity', '!=', $quantity)
                 ->update(['invoiced_quantity' => $quantity]);
         }
+
+        $this->resolveClosure->handle(PurchaseOrder::query()->findOrFail($event->purchaseOrderId));
     }
 }

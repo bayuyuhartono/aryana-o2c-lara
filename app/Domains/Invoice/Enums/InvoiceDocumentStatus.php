@@ -37,7 +37,8 @@ enum InvoiceDocumentStatus: string implements HasStatusBadge
             self::Draft => [self::Issued],
             self::Issued => [self::PartiallyPaid, self::Closed, self::Voided],
             self::PartiallyPaid => [self::Issued, self::Closed],
-            self::Closed => [self::Issued, self::PartiallyPaid],
+            // Closed may be voided only when there was nothing to pay (VoidInvoice checks).
+            self::Closed => [self::Issued, self::PartiallyPaid, self::Voided],
             self::Voided => [],
         }, true);
     }

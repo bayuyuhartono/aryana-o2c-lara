@@ -82,6 +82,7 @@ class PurchaseOrder extends Model
             'material_cost_total' => 'integer',
             'invoiced_subtotal' => 'integer',
             'invoiced_discount' => 'integer',
+            'open_invoice_count' => 'integer',
             'issued_at' => 'datetime',
             'voided_at' => 'datetime',
         ];

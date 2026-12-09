@@ -4,8 +4,10 @@ namespace App\Domains\PurchaseOrder;
 
 use App\Domains\Delivery\Events\DeliveredQuantitiesChanged;
 use App\Domains\Invoice\Events\InvoicedQuantitiesChanged;
+use App\Domains\Invoice\Events\OpenInvoiceCountChanged;
 use App\Domains\PurchaseOrder\Listeners\RefreshPurchaseOrderDelivery;
 use App\Domains\PurchaseOrder\Listeners\RefreshPurchaseOrderInvoiced;
+use App\Domains\PurchaseOrder\Listeners\RefreshPurchaseOrderOpenInvoiceCount;
 use App\Domains\PurchaseOrder\Models\PurchaseOrder;
 use App\Domains\PurchaseOrder\Policies\PurchaseOrderPolicy;
 use Illuminate\Support\Facades\Event;
@@ -21,6 +23,7 @@ class PurchaseOrderServiceProvider extends ServiceProvider
 
         Event::listen(DeliveredQuantitiesChanged::class, RefreshPurchaseOrderDelivery::class);
         Event::listen(InvoicedQuantitiesChanged::class, RefreshPurchaseOrderInvoiced::class);
+        Event::listen(OpenInvoiceCountChanged::class, RefreshPurchaseOrderOpenInvoiceCount::class);
 
         Route::middleware('web')
             ->group(__DIR__.'/routes.php');
