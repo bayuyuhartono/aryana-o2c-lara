@@ -17,12 +17,14 @@
 |
 */
 
+use App\Domains\Shared\Print\CompanyProfile;
+
 return [
-    'name' => env('COMPANY_NAME', 'PT Anugerah Cipta Mandiri'),
+    'name' => env('COMPANY_NAME', CompanyProfile::DUMMY_NAME),
     'address' => env('COMPANY_ADDRESS', 'Jl. Industri Raya No. 17, Kawasan Industri Jababeka, Cikarang, Bekasi 17530'),
     'phone' => env('COMPANY_PHONE', '(021) 8990-1234'),
     'email' => env('COMPANY_EMAIL', 'info@acm.example'),
-    'npwp' => env('COMPANY_NPWP', '01.234.567.8-901.000'),
-    'bank_accounts' => env('COMPANY_BANK_ACCOUNTS', 'BCA 1234567890 a.n. PT Anugerah Cipta Mandiri|Mandiri 1230004567890 a.n. PT Anugerah Cipta Mandiri'),
-    'logo_path' => env('COMPANY_LOGO_PATH', 'resources/images/company-logo.png'),
+    'npwp' => env('COMPANY_NPWP', CompanyProfile::DUMMY_NPWP),
+    'bank_accounts' => env('COMPANY_BANK_ACCOUNTS', CompanyProfile::DUMMY_BANK_ACCOUNTS),
+    'logo_path' => env('COMPANY_LOGO_PATH', CompanyProfile::DUMMY_LOGO_PATH),
 ];

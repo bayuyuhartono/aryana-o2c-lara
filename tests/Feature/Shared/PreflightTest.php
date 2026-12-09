@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Shared\Models\TaxRate;
+use App\Domains\Shared\Print\CompanyProfile;
 use App\Domains\Shared\Support\PreflightCheck;
 use App\Domains\Shared\Support\PreflightRunner;
 use Database\Seeders\PermissionSeeder;
@@ -174,6 +175,7 @@ test('the command prints OK per check, the database version and exits 0 when eve
 test('the command prints GAGAL for a failed check and exits non-zero', function () {
     TaxRate::query()->delete();
     asProduction();
+    letterhead();
     config(['app.debug' => true]);
 
     $this->artisan('app:preflight')
@@ -181,5 +183,91 @@ test('the command prints GAGAL for a failed check and exits non-zero', function 
         ->expectsOutputToContain('GAGAL APP_DEBUG is false')
         ->expectsOutputToContain('OK    APP_KEY is set')
         ->expectsOutputToContain('2 check(s) failed')
+        ->assertExitCode(1);
+});
+
+/**
+ * Letterhead config with real (non-dummy) data and a logo file that is not the dummy logo; $dummy lists the
+ * fields to put back to the built-in dummy value.
+ *
+ * @param  list<string>  $dummy  any of name, npwp, bank_accounts, logo
+ */
+function letterhead(array $dummy = []): void
+{
+    $logo = tempnam(sys_get_temp_dir(), 'logo');
+    file_put_contents($logo, 'not the dummy logo '.uniqid());
+
+    config([
+        'company.name' => in_array('name', $dummy, true) ? CompanyProfile::DUMMY_NAME : 'PT Klien Nyata',
+        'company.npwp' => in_array('npwp', $dummy, true) ? CompanyProfile::DUMMY_NPWP : '99.888.777.6-543.000',
+        'company.bank_accounts' => in_array('bank_accounts', $dummy, true) ? CompanyProfile::DUMMY_BANK_ACCOUNTS : 'BCA 111 a.n. PT Klien Nyata',
+        'company.logo_path' => in_array('logo', $dummy, true) ? CompanyProfile::DUMMY_LOGO_PATH : $logo,
+    ]);
+}
+
+test('the dummy letterhead constants match the shipped defaults and the dummy logo file', function () {
+    expect(hash_file('sha256', base_path(CompanyProfile::DUMMY_LOGO_PATH)))->toBe(CompanyProfile::DUMMY_LOGO_SHA256)
+        ->and(config('company.name'))->toBe(env('COMPANY_NAME', CompanyProfile::DUMMY_NAME));
+});
+
+test('in production dummy letterhead data fails the preflight and names the fields', function () {
+    asProduction();
+    letterhead(['name', 'npwp', 'bank_accounts', 'logo']);
+
+    $check = preflightCheck('Company letterhead');
+
+    expect($check->passed)->toBeFalse()->and($check->detail)->toBe('dummy data: name, npwp, bank_accounts, logo');
+});
+
+test('in production each dummy field fails the preflight on its own', function (string $field) {
+    asProduction();
+    letterhead([$field]);
+
+    $check = preflightCheck('Company letterhead');
+
+    expect($check->passed)->toBeFalse()->and($check->detail)->toBe("dummy data: {$field}");
+})->with(['name', 'npwp', 'bank_accounts', 'logo']);
+
+test('in production a real letterhead and a real logo pass', function () {
+    asProduction();
+    letterhead();
+
+    $check = preflightCheck('Company letterhead');
+
+    expect($check->passed)->toBeTrue()->and($check->detail)->toBe('');
+});
+
+test('a renamed copy of the dummy logo is still recognised by its content', function () {
+    asProduction();
+    letterhead();
+    $copy = tempnam(sys_get_temp_dir(), 'copy');
+    copy(base_path(CompanyProfile::DUMMY_LOGO_PATH), $copy);
+    config(['company.logo_path' => $copy]);
+
+    expect(preflightCheck('Company letterhead')->detail)->toBe('dummy data: logo');
+});
+
+test('a missing logo file is not reported as the dummy logo', function () {
+    asProduction();
+    letterhead();
+    config(['company.logo_path' => '/no/such/logo.png']);
+
+    expect(preflightCheck('Company letterhead')->passed)->toBeTrue();
+});
+
+test('outside production dummy letterhead data is only a note and the check still passes', function () {
+    letterhead(['name', 'npwp', 'bank_accounts', 'logo']);
+
+    $check = preflightCheck('Company letterhead');
+
+    expect($check->passed)->toBeTrue()->and($check->detail)->toContain('dummy data: name, npwp, bank_accounts, logo');
+});
+
+test('the command exits non-zero in production while the letterhead is dummy', function () {
+    asProduction();
+    letterhead(['name']);
+
+    $this->artisan('app:preflight')
+        ->expectsOutputToContain('GAGAL Company letterhead is not dummy data (dummy data: name)')
         ->assertExitCode(1);
 });

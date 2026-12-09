@@ -8,6 +8,23 @@ namespace App\Domains\Shared\Print;
 final class CompanyProfile
 {
     /**
+     * The built-in DUMMY letterhead (a fictional company and logo). config/company.php uses these as the
+     * defaults, and app:preflight compares against them, so the dummy values live in this one place.
+     */
+    public const string DUMMY_NAME = 'PT Anugerah Cipta Mandiri';
+
+    public const string DUMMY_NPWP = '01.234.567.8-901.000';
+
+    public const string DUMMY_BANK_ACCOUNTS = 'BCA 1234567890 a.n. PT Anugerah Cipta Mandiri|Mandiri 1230004567890 a.n. PT Anugerah Cipta Mandiri';
+
+    public const string DUMMY_LOGO_PATH = 'resources/images/company-logo.png';
+
+    /**
+     * SHA-256 of the dummy logo file. Compared by content, so a renamed or copied dummy logo is still caught.
+     */
+    public const string DUMMY_LOGO_SHA256 = '4eb8788761b4e95bc23abcc0aab0398f0e47f2f7b6a39372c1a14c2e67c7f205';
+
+    /**
      * @return array{name: string, address: string, phone: string, email: string, npwp: string, bank_accounts: list<string>, logo_path: string}
      */
     public static function toArray(): array
@@ -21,6 +38,35 @@ final class CompanyProfile
             'bank_accounts' => array_values(array_filter(array_map('trim', explode('|', (string) config('company.bank_accounts'))))),
             'logo_path' => self::resolveLogoPath((string) config('company.logo_path')),
         ];
+    }
+
+    /**
+     * The letterhead fields that still hold the built-in dummy data: any of "name", "npwp", "bank_accounts", "logo".
+     *
+     * @return list<string>
+     */
+    public static function dummyFields(): array
+    {
+        $profile = self::toArray();
+        $dummy = [];
+
+        if (trim((string) config('company.name')) === self::DUMMY_NAME) {
+            $dummy[] = 'name';
+        }
+
+        if (trim((string) config('company.npwp')) === self::DUMMY_NPWP) {
+            $dummy[] = 'npwp';
+        }
+
+        if (trim((string) config('company.bank_accounts')) === self::DUMMY_BANK_ACCOUNTS) {
+            $dummy[] = 'bank_accounts';
+        }
+
+        if ($profile['logo_path'] !== '' && hash_file('sha256', $profile['logo_path']) === self::DUMMY_LOGO_SHA256) {
+            $dummy[] = 'logo';
+        }
+
+        return $dummy;
     }
 
     /**
