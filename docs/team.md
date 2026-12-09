@@ -34,6 +34,14 @@ Pembagian backend/web hanya titik awal. Pembagian sebenarnya ditetapkan Narto pe
 - Menjalankan satu file atau filter boleh tanpa `--parallel`, tapi tetap dengan `DB_DATABASE` milik sendiri.
 - Untuk QA manual atau browser, pakai database sementara sendiri (misalnya `acm_o2c_qa`) lewat env `DB_DATABASE`, lalu hapus setelah selesai. Jangan memakai `acm_o2c` milik dev.
 
+## Batas beban CPU (keputusan user, 2026-12-09)
+
+Laptop sempat panas karena dua agent menjalankan full suite paralel bersamaan.
+- Test paralel **wajib** memakai `--processes=3`: `DB_DATABASE=acm_o2c_test_<nama> php artisan test --parallel --processes=3 --compact` (sekitar 90 detik untuk sekitar 1.100 test).
+- Full suite cukup **sekali di akhir langkah**. Selama kerja, jalankan file test yang relevan tanpa `--parallel`.
+- **Jangan menjalankan full suite bersamaan dengan agent lain.** Sebelum full suite, minta giliran ke Narto, dan lapor setelah selesai.
+- Narto boleh menghentikan paksa test kalau CPU ≥ 90%. Test yang dihentikan paksa bukan kegagalan.
+
 ## Alur per fase
 
 1. Narto menulis desain dan kontrak fase di `docs/qa/fase-N-kontrak.md` (kalau perlu), lalu membagi tugas.
