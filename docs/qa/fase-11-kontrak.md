@@ -81,6 +81,9 @@ Setiap cek harus diuji dengan test.
 - QA (Yono) PASS untuk matriks H1/H2, C1–C5, dan preflight.
 - QA melakukan E2E lengkap sekali di DB sementara: QT → PO → SJ → Invoice → Pembayaran → Closed → void berantai.
 
-## Menunggu dari user/klien
+## Info Hostinger (dari user, 2026-12-09)
 
-- Paket Hostinger: versi PHP dan MySQL/MariaDB yang tersedia, serta ada tidaknya akses SSH dan cron. Checklist ditulis generik dulu.
+- PHP 8.5, database **MySQL**, dan akses **SSH** tersedia.
+- Karena ada SSH, deploy memakai `git pull` dan `composer` lewat SSH. Upload manual hanya sebagai cadangan.
+- Versi MySQL persisnya belum diketahui. Kemungkinan 8.0.x, sedangkan lokal memakai 9.7. Karena itu `app:preflight` harus menampilkan versi server DB dan **gagal kalau di bawah 8.0**. Fitur SQL yang dipakai juga tidak boleh di luar MySQL 8.0.
+- Cron diatur lewat menu Cron Jobs di hPanel. Path PHP dicek lewat SSH dengan `which php`.
