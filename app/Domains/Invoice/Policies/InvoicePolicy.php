@@ -2,6 +2,7 @@
 
 namespace App\Domains\Invoice\Policies;
 
+use App\Domains\Invoice\Enums\InvoiceDocumentStatus;
 use App\Domains\Invoice\Models\Invoice;
 use App\Models\User;
 
@@ -36,6 +37,16 @@ class InvoicePolicy
     public function delete(User $user, Invoice $invoice): bool
     {
         return $user->can('invoice.delete');
+    }
+
+    /**
+     * Issued, partially paid, closed and voided invoices can be printed (a voided one is marked as
+     * cancelled); drafts cannot.
+     */
+    public function print(User $user, Invoice $invoice): bool
+    {
+        return $user->can('invoice.print')
+            && ($invoice->status->isActive() || $invoice->status === InvoiceDocumentStatus::Voided);
     }
 
     public function void(User $user, Invoice $invoice): bool

@@ -22,6 +22,10 @@
                     <x-ui.confirm-modal id="delete-invoice" :action="route('invoices.destroy', $invoice)" :trigger="__('Delete draft')" />
                 @endcan
             @endif
+            @can('print', $invoice)
+                <a href="{{ route('invoices.print', ['invoice' => $invoice, 'mode' => 'dot-matrix']) }}" class="btn btn-ghost btn-sm" target="_blank">{{ __('Print dot matrix') }}</a>
+                <a href="{{ route('invoices.print', ['invoice' => $invoice, 'mode' => 'a4']) }}" class="btn btn-ghost btn-sm" target="_blank">{{ __('Print PDF (A4)') }}</a>
+            @endcan
             {{-- Routes owned by the payment domain. --}}
             @if (in_array($invoice->status, [InvoiceDocumentStatus::Issued, InvoiceDocumentStatus::PartiallyPaid], true))
                 @can('payment.create')

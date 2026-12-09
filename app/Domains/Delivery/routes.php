@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Delivery\Http\Controllers\DeliveryNoteController;
+use App\Domains\Delivery\Http\Controllers\DeliveryNotePrintController;
 use App\Domains\Delivery\Models\DeliveryNote;
 use Illuminate\Support\Facades\Route;
 
@@ -15,5 +16,6 @@ Route::middleware('auth')->group(function (): void {
     Route::put('delivery-notes/{deliveryNote}', [DeliveryNoteController::class, 'update'])->name('delivery-notes.update');
     Route::delete('delivery-notes/{deliveryNote}', [DeliveryNoteController::class, 'destroy'])->name('delivery-notes.destroy')->can('delete', 'deliveryNote');
     Route::post('delivery-notes/{deliveryNote}/issue', [DeliveryNoteController::class, 'issue'])->name('delivery-notes.issue')->can('update', 'deliveryNote');
+    Route::get('delivery-notes/{deliveryNote}/print', DeliveryNotePrintController::class)->name('delivery-notes.print')->can('print', 'deliveryNote');
     Route::post('delivery-notes/{deliveryNote}/void', [DeliveryNoteController::class, 'void'])->name('delivery-notes.void')->can('void', 'deliveryNote');
 });

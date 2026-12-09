@@ -32,5 +32,9 @@
     "Void delivery note?": "Void Surat Jalan?",
     "driver name": "nama sopir",
     "recipient name": "nama penerima",
-    "vehicle number": "nomor kendaraan"
+    "vehicle number": "nomor kendaraan",
+    "DELIVERY NOTE": "SURAT JALAN",
+    "Driver": "Sopir",
+    "Received by": "Penerima",
+    "Sent by": "Pengirim"
 }

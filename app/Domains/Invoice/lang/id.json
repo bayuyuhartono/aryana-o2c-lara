@@ -33,5 +33,8 @@
     "Void invoice?": "Void invoice?",
     "delivery note": "surat jalan",
     "delivery notes": "surat jalan",
-    "Amount to pay": "Jumlah yang harus dibayar"
+    "Amount to pay": "Jumlah yang harus dibayar",
+    "INVOICE": "INVOICE",
+    "Payment to": "Pembayaran ke",
+    "Yours faithfully": "Hormat kami"
 }
