@@ -12,6 +12,7 @@ use Maatwebsite\Excel\Concerns\FromGenerator;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Concerns\WithStrictNullComparison;
 use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
@@ -21,7 +22,10 @@ use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
  * Streams a report to Excel: title block, filter lines, header row, data rows and an optional total row.
  * Rupiah, integer and percent cells are numbers with number formats, dates are real Excel dates.
  */
-class ReportExport implements FromGenerator, ShouldAutoSize, WithColumnFormatting, WithEvents
+/**
+ * WithStrictNullComparison matters: without it PhpSpreadsheet treats 0 like null and leaves the cell empty.
+ */
+class ReportExport implements FromGenerator, ShouldAutoSize, WithColumnFormatting, WithEvents, WithStrictNullComparison
 {
     use Exportable;
 
