@@ -2,6 +2,7 @@
 
 use App\Domains\Access\Enums\DefaultRole;
 use App\Domains\Invoice\Actions\VoidInvoice;
+use App\Domains\Invoice\Enums\InvoiceDocumentStatus;
 use App\Domains\Invoice\Models\Invoice;
 use App\Domains\Invoice\Print\BuildInvoicePrintData;
 use App\Domains\Shared\Support\Terbilang;
@@ -73,11 +74,23 @@ test('the print data carries exactly the invoice columns, and both modes print t
     }
 });
 
-test('a zero value invoice prints without tax lines and with an amount of zero', function () {
+test('an invoice without taxes prints no tax rows, and a zero value one says zero rupiah', function () {
     $s = invoiceScenario(['discount_type' => 'percentage', 'discount_value' => '100', 'apply_vat' => false, 'apply_income_tax23' => false]);
     $invoice = issuedInvoice($s, [$s['sj1']]);
+    $this->actingAs($s['finance']);
 
-    $this->actingAs($s['finance'])->get(route('invoices.print', $invoice))->assertOk()->assertSee('nol rupiah');
+    $this->get(route('invoices.print', $invoice))->assertOk()->assertSee('nol rupiah')->assertSee('Subtotal')->assertSee('Jumlah yang harus dibayar')
+        ->assertDontSee('PPN')->assertDontSee('PPh 23');
+
+    foreach (['invoice.print-dot-matrix', 'invoice.print-a4'] as $view) {
+        expect(printedText($view, ['doc' => app(BuildInvoicePrintData::class)->handle($invoice)]))->not->toContain('PPN')->not->toContain('PPh 23')->toContain('nol rupiah');
+    }
+});
+
+test('an invoice with both taxes prints both rows with their rates', function () {
+    $text = printedText('invoice.print-a4', ['doc' => app(BuildInvoicePrintData::class)->handle($this->invoice)]);
+
+    expect($text)->toContain('PPN (11%)')->toContain('PPh 23 (2%)')->toContain('-79.273');
 });
 
 test('a voided invoice is printed with the cancelled mark and its reason, in both modes', function () {
@@ -98,11 +111,18 @@ test('a draft invoice cannot be printed and has no print buttons', function () {
     $this->get(route('invoices.show', $draft))->assertOk()->assertDontSee(route('invoices.print', $draft));
 });
 
-test('partially paid and closed invoices can be printed', function (string $state) {
+test('issued, partially paid and closed invoices can be printed', function (string $state, InvoiceDocumentStatus $status) {
     $invoice = Invoice::factory()->{$state}()->create();
 
-    $this->actingAs($this->s['finance'])->get(route('invoices.print', $invoice))->assertOk();
-})->with(['issued', 'closed']);
+    expect($invoice->status)->toBe($status);
+    $this->actingAs($this->s['finance'])->get(route('invoices.print', $invoice))->assertOk()
+        ->assertSee($invoice->number);
+    expect($this->get(route('invoices.print', ['invoice' => $invoice, 'mode' => 'a4']))->headers->get('Content-Type'))->toContain('application/pdf');
+})->with([
+    'issued' => ['issued', InvoiceDocumentStatus::Issued],
+    'partially paid' => ['partiallyPaid', InvoiceDocumentStatus::PartiallyPaid],
+    'closed' => ['closed', InvoiceDocumentStatus::Closed],
+]);
 
 test('the print buttons show on an issued invoice for finance', function () {
     $this->actingAs($this->s['finance'])->get(route('invoices.show', $this->invoice))->assertSee('Cetak Dot Matrix')->assertSee('Cetak PDF (A4)')

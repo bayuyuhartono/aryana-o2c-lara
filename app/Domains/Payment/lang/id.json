@@ -60,8 +60,7 @@
     "Invoice :number": "Invoice :number",
     "PO :number": "PO :number",
     "settlement": "pelunasan",
-    "partial payment": "pembayaran sebagian",
-    "payment no. :n": "pembayaran ke-:n",
     "Print receipt dot matrix": "Cetak Kwitansi Dot Matrix",
-    "Print receipt PDF (A4)": "Cetak Kwitansi PDF (A4)"
+    "Print receipt PDF (A4)": "Cetak Kwitansi PDF (A4)",
+    "instalment no. :n": "cicilan ke-:n"
 }

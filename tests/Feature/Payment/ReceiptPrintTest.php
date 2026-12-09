@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Payment\Actions\RejectPayment;
+use App\Domains\Payment\Actions\VerifyPayment;
 use App\Domains\Payment\Actions\VoidPayment;
 use App\Domains\Payment\Models\Payment;
 use App\Domains\Payment\Print\BuildReceiptPrintData;
@@ -28,7 +29,7 @@ test('the dot matrix receipt shows the receipt number, the amount in figures and
     expect($response->headers->get('Content-Type'))->toContain('text/html');
     $response->assertSee('KWITANSI')->assertSee('KW-ACM/2026/12/001')->assertSee('PT Contoh Maju')->assertSee('10/12/2026')
         ->assertSee('Telah terima dari')->assertSee('Rp 444.000')->assertSee('empat ratus empat puluh empat ribu rupiah')
-        ->assertSee($this->s['inv1']->number)->assertSee('pembayaran sebagian')->assertSee('TRX-1')->assertSee('Transfer bank')
+        ->assertSee($this->s['inv1']->number)->assertSee('cicilan ke-1')->assertSee('TRX-1')->assertSee('Transfer bank')
         ->assertSee('window.print()', false)->assertDontSee('<aside', false)->assertDontSee('DIBATALKAN');
 });
 
@@ -53,7 +54,7 @@ test('the receipt says settlement and the payment number for the payment that cl
     expect($data)->toMatchArray(['amount' => 666_000, 'installment_number' => 2, 'is_settlement' => true, 'number' => 'KW-ACM/2026/12/002'])
         ->and(app(BuildReceiptPrintData::class)->handle($this->first))->toMatchArray(['installment_number' => 1, 'is_settlement' => false]);
 
-    $this->actingAs($this->s['finance'])->get(route('payments.receipt', $second))->assertSee('pelunasan')->assertSee('pembayaran ke-2')
+    $this->actingAs($this->s['finance'])->get(route('payments.receipt', $second))->assertSee('pelunasan')
         ->assertSee('enam ratus enam puluh enam ribu rupiah');
 });
 
@@ -114,4 +115,87 @@ test('the receipt of another invoice does not leak into the numbering of this on
 
     expect(app(BuildReceiptPrintData::class)->handle($other))->toMatchArray(['installment_number' => 1, 'is_settlement' => false])
         ->and(Payment::query()->count())->toBe(2);
+});
+
+test('the label reads once: "cicilan ke-n" for a partial payment and "pelunasan" for the last one, never doubled', function () {
+    $second = verifiedPayment($this->s, $this->s['inv1'], 666_000);
+    $this->actingAs($this->s['finance']);
+
+    foreach ([[$this->first, 'cicilan ke-1'], [$second, 'pelunasan']] as [$payment, $label]) {
+        $dotMatrix = $this->get(route('payments.receipt', $payment))->getContent();
+        $a4 = receiptText('payment.receipt-a4', ['doc' => app(BuildReceiptPrintData::class)->handle($payment)]);
+
+        expect(preg_replace('/\s+/', ' ', strip_tags($dotMatrix)))->toContain($label)->not->toContain('pembayaran pembayaran')->not->toContain('sebagian')
+            ->and($a4)->toContain($label)->not->toContain('pembayaran pembayaran');
+    }
+});
+
+test('settlement and position follow the order of verification, not the order of recording', function () {
+    $s = paymentScenario();
+    $recordedFirst = pendingPayment($s, $s['inv1'], 444_000);
+    $recordedSecond = pendingPayment($s, $s['inv1'], 666_000);
+
+    // The larger one is verified first, so it is the first receipt although it was recorded second.
+    $this->travelTo('2026-12-10 11:00:00');
+    app(VerifyPayment::class)->handle($recordedSecond, $s['finance']);
+    $this->travelTo('2026-12-10 11:00:05');
+    app(VerifyPayment::class)->handle($recordedFirst, $s['finance']);
+
+    $first = app(BuildReceiptPrintData::class)->handle($recordedSecond->fresh());
+    $last = app(BuildReceiptPrintData::class)->handle($recordedFirst->fresh());
+
+    expect($first)->toMatchArray(['installment_number' => 1, 'is_settlement' => false, 'amount' => 666_000])
+        ->and($last)->toMatchArray(['installment_number' => 2, 'is_settlement' => true, 'amount' => 444_000]);
+
+    $this->actingAs($s['finance']);
+    $this->get(route('payments.receipt', $recordedSecond))->assertSee('cicilan ke-1')->assertDontSee('pelunasan');
+    $this->get(route('payments.receipt', $recordedFirst))->assertSee('pelunasan')->assertDontSee('cicilan ke-');
+});
+
+test('payments verified in the same second are ordered by id', function () {
+    $s = paymentScenario();
+    $a = pendingPayment($s, $s['inv1'], 444_000);
+    $b = pendingPayment($s, $s['inv1'], 666_000);
+
+    // Time stands still inside the test, so both verifications get the same verified_at.
+    app(VerifyPayment::class)->handle($b, $s['finance']);
+    app(VerifyPayment::class)->handle($a, $s['finance']);
+
+    expect($a->fresh()->verified_at->equalTo($b->fresh()->verified_at))->toBeTrue()
+        ->and(app(BuildReceiptPrintData::class)->handle($a->fresh()))->toMatchArray(['installment_number' => 1, 'is_settlement' => false])
+        ->and(app(BuildReceiptPrintData::class)->handle($b->fresh()))->toMatchArray(['installment_number' => 2, 'is_settlement' => true]);
+});
+
+test('a voided payment in the middle does not count for the later ones and keeps its own position', function () {
+    $s = paymentScenario();
+    $steps = [];
+
+    foreach ([400_000, 300_000, 410_000] as $index => $amount) {
+        $this->travelTo("2026-12-10 12:00:0{$index}");
+        $steps[] = verifiedPayment($s, $s['inv1'], $amount);
+    }
+
+    $this->travelTo('2026-12-10 12:30:00');
+    app(VoidPayment::class)->handle($steps[1], $s['finance'], 'Bounced');
+    $present = fn (Payment $payment): array => app(BuildReceiptPrintData::class)->handle($payment->fresh());
+
+    // The first and third are the verified ones now; the voided one stays at the place it was verified.
+    expect($present($steps[0]))->toMatchArray(['installment_number' => 1, 'is_settlement' => false])
+        ->and($present($steps[1]))->toMatchArray(['installment_number' => 2, 'is_settlement' => false, 'amount' => 300_000])
+        ->and($present($steps[2]))->toMatchArray(['installment_number' => 2, 'is_settlement' => false, 'amount' => 410_000])
+        ->and($present($steps[1])['voided'])->not->toBeNull();
+
+    $this->actingAs($s['finance'])->get(route('payments.receipt', $steps[1]))->assertSee('DIBATALKAN')->assertSee('cicilan ke-2');
+});
+
+test('a voided settlement receipt still says settlement', function () {
+    $s = paymentScenario();
+    $this->travelTo('2026-12-10 12:00:00');
+    $first = verifiedPayment($s, $s['inv1'], 444_000);
+    $this->travelTo('2026-12-10 12:00:09');
+    $closing = verifiedPayment($s, $s['inv1'], 666_000);
+    app(VoidPayment::class)->handle($closing, $s['finance'], 'Bounced');
+
+    expect(app(BuildReceiptPrintData::class)->handle($closing->fresh()))->toMatchArray(['installment_number' => 2, 'is_settlement' => true])
+        ->and(app(BuildReceiptPrintData::class)->handle($first->fresh()))->toMatchArray(['installment_number' => 1, 'is_settlement' => false]);
 });

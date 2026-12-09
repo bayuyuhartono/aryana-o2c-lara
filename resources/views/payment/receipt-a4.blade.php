@@ -11,7 +11,7 @@
         <tr>
             <td class="label">{{ __('For payment of') }}</td>
             <td>{{ __('Invoice :number', ['number' => $doc['invoice_number']]) }}, {{ __('PO :number', ['number' => $doc['purchase_order_number']]) }}
-                ({{ $doc['is_settlement'] ? __('settlement') : __('partial payment') }}@if ($doc['installment_number'] > 1), {{ __('payment no. :n', ['n' => $doc['installment_number']]) }}@endif)</td>
+                ({{ $doc['is_settlement'] ? __('settlement') : __('instalment no. :n', ['n' => $doc['installment_number']]) }})</td>
         </tr>
         <tr><td class="label">{{ __('Payment method') }}</td><td>{{ $doc['method'] }}@if (filled($doc['reference'])) · {{ __('Reference') }} {{ $doc['reference'] }}@endif</td></tr>
     </table>

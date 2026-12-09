@@ -53,9 +53,13 @@
         <tr><td>{{ __('Subtotal') }}</td><td class="num">{{ PrintFormat::number($totals['subtotal']) }}</td></tr>
         <tr><td>{{ __('Discount') }}</td><td class="num">{{ PrintFormat::number($totals['discount']) }}</td></tr>
         <tr><td>{{ __('Tax base') }}</td><td class="num">{{ PrintFormat::number($totals['dpp']) }}</td></tr>
+        @if ($totals['vat_rate'] !== null)
         <tr><td>{{ __('VAT') }}@if ($totals['vat_rate']) ({{ PrintFormat::rate($totals['vat_rate']) }}%)@endif</td><td class="num">{{ PrintFormat::number($totals['vat']) }}</td></tr>
+        @endif
         <tr><td><strong>{{ __('Total') }}</strong></td><td class="num"><strong>{{ PrintFormat::number($totals['total']) }}</strong></td></tr>
+        @if ($totals['income_tax23_rate'] !== null)
         <tr><td>{{ __('Income Tax Art. 23') }}@if ($totals['income_tax23_rate']) ({{ PrintFormat::rate($totals['income_tax23_rate']) }}%)@endif</td><td class="num">{{ PrintFormat::number($totals['income_tax23'] > 0 ? -$totals['income_tax23'] : 0) }}</td></tr>
+        @endif
         <tr><td><strong>{{ __('Amount to pay') }}</strong></td><td class="num"><strong>{{ PrintFormat::number($totals['amount_due']) }}</strong></td></tr>
     </table>
 

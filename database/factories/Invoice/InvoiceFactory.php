@@ -66,6 +66,11 @@ class InvoiceFactory extends Factory
         return $this->withStatus(InvoiceDocumentStatus::Issued);
     }
 
+    public function partiallyPaid(): static
+    {
+        return $this->withStatus(InvoiceDocumentStatus::PartiallyPaid)->state(['paid_amount' => 100_000]);
+    }
+
     public function closed(): static
     {
         return $this->withStatus(InvoiceDocumentStatus::Closed)->state(['paid_amount' => 400_000]);

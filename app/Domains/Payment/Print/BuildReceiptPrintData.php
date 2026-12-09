@@ -19,7 +19,7 @@ class BuildReceiptPrintData
      *     voided: array{at: CarbonInterface|null, reason: string|null}|null,
      *     received_from: string, amount: int, in_words: string,
      *     invoice_number: string|null, purchase_order_number: string|null,
-     *     installment_number: int, is_settlement: bool,
+     *     installment_number: int (position in verification order), is_settlement: bool,
      *     method: string, reference: string|null, back_url: string
      * }
      */
@@ -29,13 +29,15 @@ class BuildReceiptPrintData
         $invoice = $payment->invoice;
         $customer = $invoice->customer_snapshot ?? $payment->customer->only(['company_name']);
 
-        // Earlier receipts of the same invoice (verified, or since voided) decide "installment n" and
-        // whether this payment settled the invoice.
-        $earlier = Payment::query()
+        // Position and settlement follow the order of VERIFICATION (verified_at, then id when equal), and
+        // only payments that are still verified count. A voided receipt keeps the position it had when it
+        // was verified, so its own amount is added to the verified payments that came before it.
+        $before = Payment::query()
             ->where('invoice_id', $invoice->id)
-            ->whereNotNull('receipt_number')
-            ->where('id', '<', $payment->id);
-        $paidBefore = (int) (clone $earlier)->where('status', PaymentStatus::Verified)->sum('amount');
+            ->where('status', PaymentStatus::Verified)
+            ->where(fn ($query) => $query
+                ->where('verified_at', '<', $payment->verified_at)
+                ->orWhere(fn ($same) => $same->where('verified_at', $payment->verified_at)->where('id', '<', $payment->id)));
 
         return [
             'company' => CompanyProfile::toArray(),
@@ -50,8 +52,8 @@ class BuildReceiptPrintData
             'in_words' => Terbilang::rupiah($payment->amount),
             'invoice_number' => $invoice->number,
             'purchase_order_number' => $invoice->purchaseOrder->display_number,
-            'installment_number' => (clone $earlier)->count() + 1,
-            'is_settlement' => $paidBefore + $payment->amount >= $invoice->amount_due,
+            'installment_number' => (clone $before)->count() + 1,
+            'is_settlement' => (int) (clone $before)->sum('amount') + $payment->amount >= $invoice->amount_due,
             'method' => $payment->method->label(),
             'reference' => $payment->reference,
             'back_url' => route('payments.show', $payment),
