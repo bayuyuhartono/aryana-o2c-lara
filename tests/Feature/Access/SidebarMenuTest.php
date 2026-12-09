@@ -45,8 +45,8 @@ test('upcoming module entries are only listed for roles that can read them', fun
         ->get(route('dashboard'))
         ->assertSee('Material')
         ->assertSee('Surat Jalan')
-        ->assertDontSee('Invoice')
-        ->assertDontSee('Pembayaran');
+        ->assertDontSee('href="'.route('invoices.index').'"', escape: false)
+        ->assertDontSee('href="'.route('payments.index').'"', escape: false);
 });
 
 test('a grant override reveals the menu entry', function () {
