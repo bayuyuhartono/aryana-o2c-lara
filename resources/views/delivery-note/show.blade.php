@@ -22,6 +22,10 @@
                     <x-ui.confirm-modal id="delete-note" :action="route('delivery-notes.destroy', $deliveryNote)" :trigger="__('Delete draft')" />
                 @endcan
             @endif
+            @can('print', $deliveryNote)
+                <a href="{{ route('delivery-notes.print', ['deliveryNote' => $deliveryNote, 'mode' => 'dot-matrix']) }}" class="btn btn-ghost btn-sm" target="_blank">{{ __('Print dot matrix') }}</a>
+                <a href="{{ route('delivery-notes.print', ['deliveryNote' => $deliveryNote, 'mode' => 'a4']) }}" class="btn btn-ghost btn-sm" target="_blank">{{ __('Print PDF (A4)') }}</a>
+            @endcan
             @if ($isIssued && $deliveryNote->invoice_status === InvoiceStatus::Uninvoiced)
                 @can('void', $deliveryNote)
                     @include('quotation._reason-modal', ['id' => 'void-note', 'action' => route('delivery-notes.void', $deliveryNote), 'title' => __('Void delivery note?'), 'trigger' => __('Void'), 'field' => 'void_reason', 'required' => true])

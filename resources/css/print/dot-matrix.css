@@ -1,0 +1,187 @@
+/*
+ * Dot matrix (continuous form) print stylesheet.
+ *
+ * Paper size, margins and type size are all variables here. The @page rule cannot read custom
+ * properties in every browser, so its size is written out below: CHANGE THE PAPER SIZE IN TWO PLACES
+ * IN THIS FILE ONLY (the variables and the @page rule). Nothing else knows the paper size.
+ *
+ * Default: half page continuous form, 9.5 x 5.5 inch. Monospace, no backgrounds, no shading, thin
+ * 1px black lines, so the pins strike through multi-part (NCR) paper quickly.
+ */
+:root {
+    --paper-width: 9.5in;
+    --paper-height: 5.5in;
+    --page-margin: 0.25in;
+    --font-size: 10pt;
+    --line-height: 1.25;
+}
+
+@page {
+    size: 9.5in 5.5in;
+    margin: 0.25in;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: #000;
+    font-family: "Courier New", Consolas, monospace;
+    font-size: var(--font-size);
+    line-height: var(--line-height);
+}
+
+.dm-page {
+    width: var(--paper-width);
+    max-width: 100%;
+    padding: var(--page-margin);
+}
+
+.dm-toolbar {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.dm-toolbar button,
+.dm-toolbar a {
+    border: 1px solid #000;
+    background: none;
+    color: #000;
+    padding: 0.2rem 0.75rem;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.dm-letterhead {
+    border-bottom: 1px solid #000;
+    padding-bottom: 0.25rem;
+    margin-bottom: 0.25rem;
+}
+
+.dm-letterhead strong {
+    font-size: 1.2em;
+}
+
+.dm-title {
+    margin: 0.25rem 0;
+    text-align: center;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+}
+
+.dm-void {
+    border: 2px solid #000;
+    margin: 0.25rem 0;
+    padding: 0.15rem 0.5rem;
+    text-align: center;
+    font-weight: bold;
+    font-size: 1.6em;
+    letter-spacing: 0.15em;
+}
+
+.dm-void small {
+    display: block;
+    font-size: 0.6em;
+    font-weight: normal;
+    letter-spacing: 0;
+}
+
+.dm-meta {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0.25rem;
+}
+
+.dm-meta td {
+    vertical-align: top;
+    padding: 0 0.5rem 0 0;
+}
+
+.dm-meta .label {
+    white-space: nowrap;
+}
+
+table.dm-items {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table.dm-items th,
+table.dm-items td {
+    border: 1px solid #000;
+    padding: 0.1rem 0.35rem;
+    vertical-align: top;
+    text-align: left;
+}
+
+table.dm-items .num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* A document that runs over several pages repeats its header and never splits a row. */
+table.dm-items thead {
+    display: table-header-group;
+}
+
+table.dm-items tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.dm-totals {
+    margin-left: auto;
+    border-collapse: collapse;
+    margin-top: 0.25rem;
+}
+
+.dm-totals td {
+    padding: 0 0 0 1rem;
+}
+
+.dm-totals .num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.dm-note {
+    margin-top: 0.25rem;
+}
+
+.dm-sign {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.5rem;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.dm-sign td {
+    width: 33%;
+    border: 1px solid #000;
+    padding: 0.1rem 0.35rem;
+    text-align: center;
+    vertical-align: top;
+}
+
+.dm-sign .space {
+    height: 2.4em;
+}
+
+@media print {
+    .dm-toolbar {
+        display: none;
+    }
+
+    .dm-page {
+        padding: 0;
+        width: auto;
+    }
+}

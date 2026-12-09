@@ -2,6 +2,7 @@
 
 namespace App\Domains\Delivery\Policies;
 
+use App\Domains\Delivery\Enums\DeliveryNoteStatus;
 use App\Domains\Delivery\Models\DeliveryNote;
 use App\Models\User;
 
@@ -36,6 +37,15 @@ class DeliveryNotePolicy
     public function delete(User $user, DeliveryNote $deliveryNote): bool
     {
         return $user->can('delivery.delete');
+    }
+
+    /**
+     * Issued and voided notes can be printed (a voided one is marked as cancelled); drafts cannot.
+     */
+    public function print(User $user, DeliveryNote $deliveryNote): bool
+    {
+        return $user->can('delivery.print')
+            && in_array($deliveryNote->status, [DeliveryNoteStatus::Issued, DeliveryNoteStatus::Voided], true);
     }
 
     public function void(User $user, DeliveryNote $deliveryNote): bool
