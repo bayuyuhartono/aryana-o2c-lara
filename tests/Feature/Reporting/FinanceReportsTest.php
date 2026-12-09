@@ -9,6 +9,7 @@ use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 uses(RefreshDatabase::class);
@@ -27,6 +28,26 @@ beforeEach(function () {
     $this->payment = Payment::factory()->verified()->create(['invoice_id' => $this->invoice->id, 'payment_date' => '2026-12-08', 'amount' => 250_000, 'reference' => 'TRF-77']);
     $this->period = ['from' => '2026-12-01', 'to' => '2026-12-31'];
 });
+
+/**
+ * Reads an exported spreadsheet back and releases it, so the PhpSpreadsheet objects do not pile up in
+ * one worker.
+ *
+ * @return list<list<mixed>>
+ */
+function readXlsxCells(TestResponse $response): array
+{
+    $spreadsheet = IOFactory::load($response->baseResponse->getFile()->getPathname());
+    $cells = $spreadsheet->getActiveSheet()->toArray(null, true, false, false);
+
+    $spreadsheet->disconnectWorksheets();
+    unset($spreadsheet, $response);
+    gc_collect_cycles();
+
+    return $cells;
+}
+
+afterEach(fn () => gc_collect_cycles());
 
 function financeUser(?DefaultRole $role): User
 {
@@ -113,7 +134,7 @@ test('every finance report exports a spreadsheet that reads back, and a landscap
     $xlsx = $this->actingAs($user)->get(route('reports.export', ['key' => $key, 'format' => 'xlsx'] + $this->period))->assertOk();
 
     expect($xlsx->headers->get('content-type'))->toContain('spreadsheetml.sheet');
-    $cells = IOFactory::load($xlsx->baseResponse->getFile()->getPathname())->getActiveSheet()->toArray(null, true, false, false);
+    $cells = readXlsxCells($xlsx);
     expect($cells[0][0])->not->toBeEmpty()->and($cells[1][0])->not->toBeEmpty();
 
     if ($expected !== null) {
@@ -128,7 +149,7 @@ test('R8 the spreadsheet keeps rupiah as numbers and the total row adds up', fun
     Payment::factory()->verified()->create(['invoice_id' => $this->invoice->id, 'payment_date' => '2026-12-09', 'amount' => 50_000]);
 
     $xlsx = $this->actingAs(financeUser(DefaultRole::Management))->get(route('reports.export', ['key' => 'cash-receipts', 'format' => 'xlsx'] + $this->period));
-    $cells = IOFactory::load($xlsx->baseResponse->getFile()->getPathname())->getActiveSheet()->toArray(null, true, false, false);
+    $cells = readXlsxCells($xlsx);
     $total = collect($cells)->first(fn (array $row) => $row[0] === 'Total');
 
     $subtotals = collect($cells)->keyBy(0);
@@ -141,7 +162,7 @@ test('R8 the spreadsheet keeps rupiah as numbers and the total row adds up', fun
 
 test('R9 the spreadsheet carries VAT and income tax 23 percentages and amounts', function () {
     $xlsx = $this->actingAs(financeUser(DefaultRole::Management))->get(route('reports.export', ['key' => 'tax-summary', 'format' => 'xlsx'] + $this->period));
-    $cells = IOFactory::load($xlsx->baseResponse->getFile()->getPathname())->getActiveSheet()->toArray(null, true, false, false);
+    $cells = readXlsxCells($xlsx);
     $row = collect($cells)->first(fn (array $row) => $row[0] === $this->invoice->number);
     $total = collect($cells)->first(fn (array $row) => $row[0] === 'Total');
 
