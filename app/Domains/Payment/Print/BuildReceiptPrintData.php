@@ -19,7 +19,7 @@ class BuildReceiptPrintData
      *     voided: array{at: CarbonInterface|null, reason: string|null}|null,
      *     received_from: string, amount: int, in_words: string,
      *     invoice_number: string|null, purchase_order_number: string|null,
-     *     installment_number: int (position in verification order), is_settlement: bool,
+     *     installment_number: int (position in verification order, as it was when verified), is_settlement: bool,
      *     method: string, reference: string|null, back_url: string
      * }
      */
@@ -29,15 +29,17 @@ class BuildReceiptPrintData
         $invoice = $payment->invoice;
         $customer = $invoice->customer_snapshot ?? $payment->customer->only(['company_name']);
 
-        // Position and settlement follow the order of VERIFICATION (verified_at, then id when equal), and
-        // only payments that are still verified count. A voided receipt keeps the position it had when it
-        // was verified, so its own amount is added to the verified payments that came before it.
+        // A receipt is a historical document, so its position must not change when it is printed again.
+        // Predecessors are the invoice's payments verified before this one (verified_at, then id when
+        // equal) that were not yet voided at the moment this one was verified. Payments voided later
+        // still count, so voiding earlier payments never renumbers a receipt.
         $before = Payment::query()
             ->where('invoice_id', $invoice->id)
-            ->where('status', PaymentStatus::Verified)
+            ->whereNotNull('verified_at')
             ->where(fn ($query) => $query
                 ->where('verified_at', '<', $payment->verified_at)
-                ->orWhere(fn ($same) => $same->where('verified_at', $payment->verified_at)->where('id', '<', $payment->id)));
+                ->orWhere(fn ($same) => $same->where('verified_at', $payment->verified_at)->where('id', '<', $payment->id)))
+            ->where(fn ($query) => $query->whereNull('voided_at')->orWhere('voided_at', '>', $payment->verified_at));
 
         return [
             'company' => CompanyProfile::toArray(),

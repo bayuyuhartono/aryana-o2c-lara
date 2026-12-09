@@ -166,7 +166,7 @@ test('payments verified in the same second are ordered by id', function () {
         ->and(app(BuildReceiptPrintData::class)->handle($b->fresh()))->toMatchArray(['installment_number' => 2, 'is_settlement' => true]);
 });
 
-test('a voided payment in the middle does not count for the later ones and keeps its own position', function () {
+test('a payment voided later still counts for the receipts verified after it, so a reprint never changes', function () {
     $s = paymentScenario();
     $steps = [];
 
@@ -175,17 +175,65 @@ test('a voided payment in the middle does not count for the later ones and keeps
         $steps[] = verifiedPayment($s, $s['inv1'], $amount);
     }
 
+    $present = fn (Payment $payment): array => app(BuildReceiptPrintData::class)->handle($payment->fresh());
+    $before = array_map($present, $steps);
+
     $this->travelTo('2026-12-10 12:30:00');
     app(VoidPayment::class)->handle($steps[1], $s['finance'], 'Bounced');
-    $present = fn (Payment $payment): array => app(BuildReceiptPrintData::class)->handle($payment->fresh());
 
-    // The first and third are the verified ones now; the voided one stays at the place it was verified.
-    expect($present($steps[0]))->toMatchArray(['installment_number' => 1, 'is_settlement' => false])
-        ->and($present($steps[1]))->toMatchArray(['installment_number' => 2, 'is_settlement' => false, 'amount' => 300_000])
-        ->and($present($steps[2]))->toMatchArray(['installment_number' => 2, 'is_settlement' => false, 'amount' => 410_000])
-        ->and($present($steps[1])['voided'])->not->toBeNull();
+    // Same positions as when they were verified: 1st, 2nd, and the third one settled the invoice.
+    expect(array_map(fn (array $data): array => [$data['installment_number'], $data['is_settlement']], $before))->toBe([[1, false], [2, false], [3, true]]);
+    foreach ($steps as $index => $payment) {
+        expect($present($payment)['installment_number'])->toBe($before[$index]['installment_number'])
+            ->and($present($payment)['is_settlement'])->toBe($before[$index]['is_settlement']);
+    }
 
+    expect($present($steps[1])['voided'])->not->toBeNull();
     $this->actingAs($s['finance'])->get(route('payments.receipt', $steps[1]))->assertSee('DIBATALKAN')->assertSee('cicilan ke-2');
+});
+
+test('both payments voided afterwards: the second receipt is still the second', function () {
+    $s = paymentScenario();
+    $this->travelTo('2026-12-10 12:00:00');
+    $a = verifiedPayment($s, $s['inv1'], 444_000);
+    $this->travelTo('2026-12-10 12:00:10');
+    $b = verifiedPayment($s, $s['inv1'], 666_000);
+    $this->travelTo('2026-12-10 13:00:00');
+    app(VoidPayment::class)->handle($a, $s['finance'], 'Wrong');
+    app(VoidPayment::class)->handle($b, $s['finance'], 'Wrong');
+
+    expect(app(BuildReceiptPrintData::class)->handle($b->fresh()))->toMatchArray(['installment_number' => 2, 'is_settlement' => true])
+        ->and(app(BuildReceiptPrintData::class)->handle($a->fresh()))->toMatchArray(['installment_number' => 1, 'is_settlement' => false]);
+});
+
+test('a payment voided before the next one was verified does not count for it', function () {
+    $s = paymentScenario();
+    $this->travelTo('2026-12-10 12:00:00');
+    $a = verifiedPayment($s, $s['inv1'], 444_000);
+    $this->travelTo('2026-12-10 12:10:00');
+    app(VoidPayment::class)->handle($a, $s['finance'], 'Wrong');
+    $this->travelTo('2026-12-10 12:20:00');
+    $b = verifiedPayment($s, $s['inv1'], 666_000);
+
+    expect(app(BuildReceiptPrintData::class)->handle($b->fresh()))->toMatchArray(['installment_number' => 1, 'is_settlement' => false])
+        ->and(app(BuildReceiptPrintData::class)->handle($a->fresh()))->toMatchArray(['installment_number' => 1, 'is_settlement' => false]);
+});
+
+test('a payment voided after the next one was verified does not change that receipt when it is printed again', function () {
+    $s = paymentScenario();
+    $this->travelTo('2026-12-10 12:00:00');
+    $a = verifiedPayment($s, $s['inv1'], 444_000);
+    $this->travelTo('2026-12-10 12:10:00');
+    $b = verifiedPayment($s, $s['inv1'], 666_000);
+    $this->actingAs($s['finance']);
+    $first = $this->get(route('payments.receipt', $b))->getContent();
+
+    $this->travelTo('2026-12-10 12:20:00');
+    app(VoidPayment::class)->handle($a, $s['finance'], 'Wrong');
+    $again = $this->get(route('payments.receipt', $b))->getContent();
+
+    expect(app(BuildReceiptPrintData::class)->handle($b->fresh()))->toMatchArray(['installment_number' => 2, 'is_settlement' => true])
+        ->and(preg_replace('/\s+/', ' ', strip_tags($again)))->toBe(preg_replace('/\s+/', ' ', strip_tags($first)));
 });
 
 test('a voided settlement receipt still says settlement', function () {
