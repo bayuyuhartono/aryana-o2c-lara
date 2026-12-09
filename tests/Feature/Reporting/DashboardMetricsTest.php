@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Delivery\Models\DeliveryNote;
+use App\Domains\Invoice\Enums\InvoiceDocumentStatus;
 use App\Domains\Invoice\Models\Invoice;
 use App\Domains\PurchaseOrder\Models\PurchaseOrder;
 use App\Domains\Quotation\Models\Quotation;
@@ -133,3 +134,27 @@ test('the year-ago range shifts by one year and 29 February becomes 28 February'
 test('a range cannot end before it starts', function () {
     new DateRange(CarbonImmutable::parse('2026-03-02'), CarbonImmutable::parse('2026-03-01'));
 })->throws(InvalidArgumentException::class);
+
+test('an invoice due exactly today is outstanding but not overdue, and a partially paid one counts its remainder', function () {
+    Invoice::factory()->issued()->dueOn(today()->toDateString())->create(['document_date' => '2026-03-05']);
+    Invoice::factory()->issued()->paid(150_000)->state(['status' => InvoiceDocumentStatus::PartiallyPaid])->dueOn(today()->toDateString())->create(['document_date' => '2026-03-05']);
+    Invoice::factory()->issued()->paid(150_000)->state(['status' => InvoiceDocumentStatus::PartiallyPaid])->dueOn(today()->subDay()->toDateString())->create(['document_date' => '2026-03-05']);
+
+    $snapshot = metricsFor(marchRange());
+
+    expect($snapshot->outstandingInvoiceCount)->toBe(3)
+        ->and($snapshot->outstandingAmount)->toBe(400_000 + 250_000 + 250_000)
+        ->and($snapshot->overdueInvoiceCount)->toBe(1)
+        ->and($snapshot->overdueAmount)->toBe(250_000);
+});
+
+test('invoice range boundaries are inclusive', function () {
+    foreach (['2026-02-28', '2026-03-01', '2026-03-31', '2026-04-01'] as $date) {
+        Invoice::factory()->closed()->create(['document_date' => $date]);
+    }
+
+    $snapshot = metricsFor(marchRange());
+
+    expect($snapshot->pipelineInvoices)->toBe(2)
+        ->and($snapshot->paidRevenue)->toBe(800_000);
+});

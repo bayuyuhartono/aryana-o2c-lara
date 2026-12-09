@@ -28,7 +28,22 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        $this->discardUnusableDashboardIntent($request);
+
         return redirect()->intended(route('home', absolute: false));
+    }
+
+    /**
+     * Drop a remembered dashboard URL when the user may not open it, so they land on their landing page instead of a 403.
+     */
+    private function discardUnusableDashboardIntent(Request $request): void
+    {
+        $intended = $request->session()->get('url.intended');
+        $path = is_string($intended) ? parse_url($intended, PHP_URL_PATH) : null;
+
+        if ($path === route('dashboard', absolute: false) && ! $request->user()->can('dashboard.read')) {
+            $request->session()->forget('url.intended');
+        }
     }
 
     /**

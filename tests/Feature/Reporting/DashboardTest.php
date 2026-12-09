@@ -121,3 +121,44 @@ test('the dashboard runs a bounded number of queries even when comparing years',
 
     expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(15);
 });
+
+test('login after visiting the dashboard as a guest lands on the landing page when dashboard.read is missing', function () {
+    $user = roleUser(DefaultRole::Sales);
+    app(SetUserPermissionOverride::class)->handle($user, 'dashboard.read', OverrideEffect::Revoke);
+
+    $this->get(route('dashboard'))->assertRedirect(route('login'));
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirect(route('home', absolute: false));
+
+    $this->get(route('dashboard'))->assertForbidden();
+});
+
+test('login after visiting the dashboard as a guest returns to the dashboard when dashboard.read is held', function () {
+    $user = roleUser(DefaultRole::Sales);
+
+    $this->get(route('dashboard'))->assertRedirect(route('login'));
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirect(route('dashboard'));
+});
+
+test('login keeps an intended URL that is not the dashboard even without permission there', function () {
+    $user = roleUser(null);
+
+    $this->get(route('invoices.index'))->assertRedirect(route('login'));
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirect(route('invoices.index'));
+});
+
+test('year-over-year percentage over a range containing 29 February is correct end to end', function () {
+    Quotation::factory()->sent()->create(['document_date' => '2028-02-29', 'grand_total' => 3_000_000]);
+    Quotation::factory()->sent()->create(['document_date' => '2027-02-28', 'grand_total' => 2_000_000]);
+    Quotation::factory()->sent()->create(['document_date' => '2027-03-16', 'grand_total' => 9_000_000]);
+
+    $this->actingAs(roleUser(DefaultRole::Management))
+        ->get(route('dashboard', ['from' => '2028-02-29', 'to' => '2028-03-15', 'compare' => 1]))
+        ->assertOk()
+        ->assertSee('28/02/2027')
+        ->assertSee('Rp 3.000.000')
+        ->assertSee('Rp 2.000.000')
+        ->assertSee('+50,0%');
+});
