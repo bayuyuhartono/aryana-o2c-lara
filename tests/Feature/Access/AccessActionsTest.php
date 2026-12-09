@@ -13,6 +13,8 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Activitylog\Models\Activity;
 
+require_once __DIR__.'/../Audit/AuditAssertions.php';
+
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
@@ -146,4 +148,16 @@ test('inactive users can be reactivated', function () {
 
     expect($sales->fresh()->is_active)->toBeTrue()
         ->and($sales->fresh()->can('dashboard.read'))->toBeTrue();
+});
+
+test('H1 role assignment and permission override changes are audited with the acting user, the time and old and new values', function () {
+    $admin = createUserWithRole(DefaultRole::SuperAdmin);
+    $this->actingAs($admin);
+    $user = createUserWithRole(DefaultRole::Sales);
+
+    app(AssignUserRole::class)->handle($user, roleNamed(DefaultRole::Finance));
+    app(SetUserPermissionOverride::class)->handle($user, 'customer.create', OverrideEffect::Revoke);
+
+    expectAuditTrail(auditEntry($user, 'role_updated'), $admin, ['roles' => ['sales']], ['roles' => ['finance']]);
+    expectAuditTrail(auditEntry($user, 'permission_override_updated'), $admin, ['permission_overrides' => ['customer.create' => null]], ['permission_overrides' => ['customer.create' => 'revoke']]);
 });

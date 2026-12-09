@@ -17,6 +17,7 @@ use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity;
 
 require_once __DIR__.'/InvoiceFixtures.php';
+require_once __DIR__.'/../Audit/AuditAssertions.php';
 
 uses(RefreshDatabase::class);
 
@@ -317,4 +318,18 @@ test('an ordinary revision of an invoiced order passes the discount range', func
     ], 'Note only', $this->s['sales']);
 
     expect($revised->revision)->toBe(1);
+});
+
+test('H1 issuing an invoice is audited with old and new status, the number, the user and the time', function () {
+    $invoice = issuedInvoice($this->s, [$this->s['sj1']]);
+
+    expectAuditTrail(auditEntry($invoice, 'issued'), $this->s['finance'], ['status' => 'draft'], ['status' => 'issued', 'number' => 'INV-ACM/2026/12/001']);
+});
+
+test('H2 voiding an invoice is audited with the reason, old and new status, the user and the time', function () {
+    $invoice = issuedInvoice($this->s, [$this->s['sj1']]);
+
+    app(VoidInvoice::class)->handle($invoice, $this->s['finance'], 'Wrong');
+
+    expectAuditTrail(auditEntry($invoice, 'voided'), $this->s['finance'], ['status' => 'issued'], ['status' => 'voided', 'void_reason' => 'Wrong']);
 });
