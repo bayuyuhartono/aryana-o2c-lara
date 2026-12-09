@@ -80,7 +80,7 @@ test('default role permissions match the contract and other permissions are reje
         'material' => ['read'],
         'setting' => ['read', 'update'],
         'dashboard' => ['read'],
-        'report' => ['read'],
+        'report' => ['read', 'print'],
     ])],
     'management' => [DefaultRole::Management, permissionNames([
         'user' => ['read'], 'role' => ['read'], 'customer' => ['read'], 'material' => ['read'],

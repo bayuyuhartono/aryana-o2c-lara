@@ -3,7 +3,6 @@
 namespace App\Domains\Reporting\Support;
 
 use App\Models\User;
-use Illuminate\Support\Facades\Route;
 
 /**
  * Decides where a signed-in user lands: the dashboard, or else the first index page they may read.
@@ -38,7 +37,7 @@ class LandingRoute
         }
 
         foreach (self::FALLBACKS as $permission => $routeName) {
-            if (Route::has($routeName) && $user->can($permission)) {
+            if ($user->can($permission)) {
                 return $routeName;
             }
         }

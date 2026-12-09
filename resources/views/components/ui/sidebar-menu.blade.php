@@ -1,14 +1,7 @@
 {{--
     Module menu from docs/plan.md, filtered by the user's permissions.
-    Modules that are not built yet are listed as disabled; turn them into links once their routes exist.
 --}}
 @php
-    $upcomingModules = [
-        __('Reports') => [
-            'report.read' => __('Reports'),
-        ],
-    ];
-
     $masterDataLinks = array_filter(
         [
             'customers' => ['customer.read', __('Customers')],
@@ -48,22 +41,12 @@
         @endforeach
     @endif
 
-    @foreach ($upcomingModules as $group => $items)
-        @php($visibleItems = array_filter($items, fn (string $label, string $permission): bool => auth()->user()->can($permission), ARRAY_FILTER_USE_BOTH))
-        @if ($visibleItems !== [])
-            @unless ($group === __('Transactions') && $transactionLinks !== [])
-                <li class="menu-title mt-2">{{ $group }}</li>
-            @endunless
-            @foreach ($visibleItems as $label)
-                <li class="menu-disabled">
-                    <span class="justify-between">
-                        {{ $label }}
-                        <span class="badge badge-ghost badge-xs">{{ __('Coming soon') }}</span>
-                    </span>
-                </li>
-            @endforeach
-        @endif
-    @endforeach
+    @can('report.read')
+        <li class="menu-title mt-2">{{ __('Reports') }}</li>
+        <li>
+            <a href="{{ route('reports.index') }}" @class(['menu-active' => request()->routeIs('reports.*')])>{{ __('Reports') }}</a>
+        </li>
+    @endcan
 
     @if ($masterDataLinks !== [])
         <li class="menu-title mt-2">{{ __('Master Data') }}</li>

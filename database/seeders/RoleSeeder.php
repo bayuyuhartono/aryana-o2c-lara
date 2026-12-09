@@ -79,7 +79,7 @@ class RoleSeeder extends Seeder
                 [PermissionModule::Material, $read],
                 [PermissionModule::Setting, [PermissionAction::Read, PermissionAction::Update]],
                 [PermissionModule::Dashboard, $read],
-                [PermissionModule::Report, $read],
+                [PermissionModule::Report, [PermissionAction::Read, PermissionAction::Print]],
             ],
             DefaultRole::Management => [
                 ...array_map(fn (PermissionModule $module): array => [$module, $read], PermissionModule::cases()),
