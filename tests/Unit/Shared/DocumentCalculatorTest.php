@@ -156,3 +156,60 @@ test('proration rejects discounts or cumulative invoices exceeding the PO subtot
     'discount exceeds the PO subtotal' => ['301', '100', '0'],
     'cumulative billing exceeds the PO subtotal' => ['100', '101', '200'],
 ])->throws(InvalidArgumentException::class);
+
+test('the gap-closing share equals the cumulative share when nothing was voided', function (string $discount, array $invoiceSubtotals) {
+    $calculator = new DocumentCalculator;
+    $orderSubtotal = (string) BigDecimal::sum(...$invoiceSubtotals);
+    $expected = $calculator->prorateDiscount($discount, $invoiceSubtotals);
+    $activeSubtotals = BigDecimal::zero();
+    $activeShares = BigDecimal::zero();
+
+    foreach ($invoiceSubtotals as $index => $invoiceSubtotal) {
+        $share = $calculator->discountShareClosingGap($discount, $orderSubtotal, $invoiceSubtotal, $activeSubtotals, $activeShares);
+
+        expect((string) $share)->toBe((string) $expected[$index]);
+        $activeSubtotals = $activeSubtotals->plus($invoiceSubtotal);
+        $activeShares = $activeShares->plus($share);
+    }
+})->with([
+    'QA data' => ['100001', ['4000000', '6333333', '666666']],
+    'tiny subtotals' => ['4', ['1', '1', '1', '1', '1', '1', '1', '1', '2']],
+    'full discount' => ['10', ['3', '3', '4']],
+    'no discount' => ['0', ['1000', '2000']],
+    'one invoice' => ['777777', ['5000000']],
+]);
+
+test('after a void in the middle the next invoice closes the gap and the active discounts add up to the order discount', function (string $discount, array $subtotals, int $voided) {
+    $calculator = new DocumentCalculator;
+    $orderSubtotal = (string) array_sum(array_map('intval', $subtotals));
+    $shares = [];
+    $invoiced = 0;
+
+    foreach ($subtotals as $index => $subtotal) {
+        $shares[$index] = (int) (string) $calculator->discountShareClosingGap($discount, $orderSubtotal, $subtotal, $invoiced, array_sum($shares));
+        $invoiced += (int) $subtotal;
+    }
+
+    // Void one invoice and reissue it: the others are the "active" ones.
+    $others = array_diff_key($subtotals, [$voided => true]);
+    $activeShares = array_sum(array_intersect_key($shares, $others));
+    $reissued = $calculator->discountShareClosingGap($discount, $orderSubtotal, $subtotals[$voided], array_sum(array_map('intval', $others)), $activeShares);
+
+    expect($activeShares + (int) (string) $reissued)->toBe((int) $discount)
+        ->and($reissued->isNegative())->toBeFalse()
+        ->and($reissued->isLessThanOrEqualTo($subtotals[$voided]))->toBeTrue();
+})->with([
+    'middle voided' => ['100001', ['4000000', '6333333', '666666'], 1],
+    'first voided' => ['100001', ['4000000', '6333333', '666666'], 0],
+    'last voided' => ['100001', ['4000000', '6333333', '666666'], 2],
+    'small values' => ['4', ['1', '1', '1', '1', '1', '1', '1', '1', '2'], 4],
+    'no discount' => ['0', ['1000', '2000', '3000'], 1],
+]);
+
+test('the gap-closing share is clamped to the invoice subtotal and never negative', function () {
+    $calculator = new DocumentCalculator;
+
+    expect((string) $calculator->discountShareClosingGap('1000', '1000', '10', '0', '0'))->toBe('10')
+        ->and((string) $calculator->discountShareClosingGap('10', '1000', '100', '0', '50'))->toBe('0')
+        ->and((string) $calculator->discountShareClosingGap('0', '0', '0', '0', '0'))->toBe('0');
+});

@@ -65,6 +65,8 @@ class RevisePurchaseOrder
             $after = $this->content($locked->refresh());
             $previousDeliveryStatus = $locked->delivery_status;
 
+            $this->ensureDiscountRange($locked);
+
             if ($before === $after) {
                 throw ValidationException::withMessages(['items' => __('Nothing was changed, so no revision was created.')]);
             }
@@ -137,6 +139,27 @@ class RevisePurchaseOrder
 
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
+        }
+    }
+
+    /**
+     * The discount left to give must fit the value left to invoice, otherwise the closing invoice
+     * cannot reach the order discount:
+     *
+     *     invoiced_discount <= D <= invoiced_discount + (S - invoiced_subtotal)
+     *
+     * @throws ValidationException
+     */
+    private function ensureDiscountRange(PurchaseOrder $purchaseOrder): void
+    {
+        $discount = $purchaseOrder->discount_amount;
+        $lowest = $purchaseOrder->invoiced_discount;
+        $highest = $lowest + max(0, $purchaseOrder->subtotal - $purchaseOrder->invoiced_subtotal);
+
+        if ($discount < $lowest || $discount > $highest) {
+            throw ValidationException::withMessages([
+                'discount_value' => __('This revision makes the remaining discount inconsistent with the value left to invoice.'),
+            ]);
         }
     }
 

@@ -5,7 +5,6 @@
 @php
     $upcomingModules = [
         __('Transactions') => [
-            'invoice.read' => __('Invoices'),
             'payment.read' => __('Payments'),
         ],
         __('Reports') => [
@@ -36,6 +35,7 @@
             'quotations' => ['quotation.read', __('Quotations')],
             'purchase-orders' => ['purchase_order.read', __('Purchase Orders')],
             'delivery-notes' => ['delivery.read', __('Delivery Notes')],
+            'invoices' => ['invoice.read', __('Invoices')],
         ],
         fn (array $link): bool => auth()->user()->can($link[0]),
     ))

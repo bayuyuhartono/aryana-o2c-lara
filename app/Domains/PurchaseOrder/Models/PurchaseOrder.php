@@ -80,6 +80,8 @@ class PurchaseOrder extends Model
             'grand_total' => 'integer',
             'amount_due' => 'integer',
             'material_cost_total' => 'integer',
+            'invoiced_subtotal' => 'integer',
+            'invoiced_discount' => 'integer',
             'issued_at' => 'datetime',
             'voided_at' => 'datetime',
         ];

@@ -58,5 +58,8 @@
     "It gets a number; later changes need a revision.": "PO akan diberi nomor; perubahan setelahnya lewat revisi.",
     "Delivered: :delivered · Remaining: :remaining · Invoiced: :invoiced": "Terkirim: :delivered · Sisa: :remaining · Ditagih: :invoiced",
     "Create delivery note": "Buat Surat Jalan",
-    "View delivery notes": "Lihat Surat Jalan"
+    "View delivery notes": "Lihat Surat Jalan",
+    "Create invoice": "Buat Invoice",
+    "View invoices": "Lihat Invoice",
+    "This revision makes the remaining discount inconsistent with the value left to invoice.": "Revisi ini membuat sisa diskon tidak sesuai dengan sisa nilai yang belum ditagih."
 }

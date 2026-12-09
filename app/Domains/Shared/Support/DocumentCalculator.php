@@ -119,6 +119,40 @@ class DocumentCalculator
     }
 
     /**
+     * The discount share of an invoice that "closes the gap", for a discount prorated over invoices
+     * that may be voided and reissued in any order:
+     *
+     *     share = round(D × (A + c) / S) − Σ active shares, kept within [0, c]
+     *
+     * D = the order's current discount, S = the order's current subtotal, A = total subtotal of the
+     * order's other ACTIVE invoices, c = this invoice's subtotal, "Σ active shares" = discount already
+     * given on those other invoices. Without any void this equals discountShareForInvoice (A is the
+     * previously invoiced subtotal and the shares sum to round(D × A / S)); when an invoice in the
+     * middle was voided, the next one picks up the difference, so once everything is invoiced the
+     * active discounts add up to D exactly. The clamp only bites in extreme rupiah-level cases.
+     *
+     * @param  BigNumber|int|string  $orderDiscount  D
+     * @param  BigNumber|int|string  $orderSubtotal  S
+     * @param  BigNumber|int|string  $invoiceSubtotal  c
+     * @param  BigNumber|int|string  $activeSubtotals  A
+     * @param  BigNumber|int|string  $activeShares  Σ active shares
+     */
+    public function discountShareClosingGap(
+        BigNumber|int|string $orderDiscount,
+        BigNumber|int|string $orderSubtotal,
+        BigNumber|int|string $invoiceSubtotal,
+        BigNumber|int|string $activeSubtotals,
+        BigNumber|int|string $activeShares,
+    ): BigDecimal {
+        $invoiceSubtotal = Rupiah::of($invoiceSubtotal);
+        $cumulative = Rupiah::of($activeSubtotals)->plus($invoiceSubtotal);
+        $share = $this->cumulativeDiscount(Rupiah::of($orderDiscount), Rupiah::of($orderSubtotal), $cumulative)
+            ->minus(Rupiah::of($activeShares));
+
+        return BigDecimal::max(Rupiah::zero(), BigDecimal::min($share, $invoiceSubtotal));
+    }
+
+    /**
      * round(D × cumulative subtotal / S): the discount that should be allocated up to that point.
      */
     private function cumulativeDiscount(BigDecimal $orderDiscount, BigDecimal $orderSubtotal, BigDecimal $cumulativeSubtotal): BigDecimal

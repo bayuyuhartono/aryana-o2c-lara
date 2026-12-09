@@ -31,10 +31,19 @@
                 @can('delivery.read')
                     <a href="{{ route('delivery-notes.index', ['purchase_order_id' => $purchaseOrder->id]) }}" class="btn btn-ghost btn-sm">{{ __('View delivery notes') }}</a>
                 @endcan
+                @can('invoice.read')
+                    <a href="{{ route('invoices.index', ['purchase_order_id' => $purchaseOrder->id]) }}" class="btn btn-ghost btn-sm">{{ __('View invoices') }}</a>
+                @endcan
             @endif
             @if ($isIssued)
                 @can('update', $purchaseOrder)
                     <a href="{{ route('purchase-orders.revise', $purchaseOrder) }}" class="btn btn-primary btn-sm">{{ __('Revise') }}</a>
+                @endcan
+                {{-- Routes owned by the invoice domain. --}}
+                @can('invoice.create')
+                    @if ($purchaseOrder->items->contains(fn ($item): bool => $item->delivered_quantity > $item->invoiced_quantity))
+                        <a href="{{ route('invoices.create', $purchaseOrder) }}" class="btn btn-sm">{{ __('Create invoice') }}</a>
+                    @endif
                 @endcan
                 {{-- Routes owned by the delivery domain. --}}
                 @can('delivery.create')

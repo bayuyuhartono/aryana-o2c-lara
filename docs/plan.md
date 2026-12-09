@@ -102,7 +102,7 @@ Fase 3–7 dikerjakan **1 developer** (full-stack per dokumen). Fase 8–10 dike
 | 3 Quotation | PASS | QA #1: 1 major (pembulatan diskon saat duplikat), 1 minor (checkbox rusak); diperbaiki, QA ulang PASS. Pagination visual Fase 2 juga terverifikasi. |
 | 4 Purchase Order | PASS | QA #1: 1 major (konflik BOM produk sama saat sinkron); diperbaiki, QA ulang PASS. Sinkron master berbasis baseline, status QT Converted, revisi -REVn. |
 | 5 Surat Jalan | PASS | QA #1: 1 minor (delivery_status tidak dihitung ulang saat revisi PO); diperbaiki, QA ulang PASS. Browser dicek Narto lewat render HTML. |
-| 6 Invoice | Belum mulai | |
+| 6 Invoice | PASS | QA #1: 1 minor (test penerimaan lemah) + celah clamp diskon saat revisi PO (dari eksplorasi QA); diperbaiki, QA ulang PASS. Diskon "menutup selisih" lulus 24 permutasi void. |
 | 7 Pembayaran & Kwitansi | Belum mulai | |
 | 8 Cetak | Belum mulai | |
 | 9 Dashboard | Belum mulai | |

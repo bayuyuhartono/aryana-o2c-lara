@@ -4,6 +4,7 @@ use App\Domains\Access\AccessServiceProvider;
 use App\Domains\Access\Providers\PermissionServiceProvider;
 use App\Domains\Customer\CustomerServiceProvider;
 use App\Domains\Delivery\DeliveryServiceProvider;
+use App\Domains\Invoice\InvoiceServiceProvider;
 use App\Domains\Material\MaterialServiceProvider;
 use App\Domains\Product\ProductServiceProvider;
 use App\Domains\PurchaseOrder\PurchaseOrderServiceProvider;
@@ -17,6 +18,7 @@ return [
     PermissionServiceProvider::class,
     CustomerServiceProvider::class,
     DeliveryServiceProvider::class,
+    InvoiceServiceProvider::class,
     MaterialServiceProvider::class,
     ProductServiceProvider::class,
     PurchaseOrderServiceProvider::class,
