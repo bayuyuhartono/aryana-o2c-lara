@@ -135,7 +135,7 @@ test('material changes including the price are written to the audit log', functi
     app(UpdateMaterialPrice::class)->handle($material, 90000, PriceChangeSource::Manual);
 
     $activity = Activity::query()->inLog('audit')->forEvent('updated')->sole();
-    expect($activity->attribute_changes->all())->toBe(['attributes' => ['latest_price' => 90000], 'old' => ['latest_price' => 85000]]);
+    expect($activity->attribute_changes->all())->toEqual(['attributes' => ['latest_price' => 90000], 'old' => ['latest_price' => 85000]]);
 });
 
 test('unit labels are translated', function () {

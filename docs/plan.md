@@ -13,6 +13,10 @@ Disusun oleh Narto (PM), 2026-12-09. Acuan: [prd.md](prd.md) dan keputusan di [p
 4. Kalau QA menemukan masalah, fase **dikembalikan ke developer** beserta daftar temuannya. Ulangi langkah 2–3 sampai QA menyatakan **PASS**.
 5. Fase berikutnya baru dimulai setelah fase sebelumnya PASS. Fase dikerjakan berurutan karena saling bergantung.
 
+## Formasi tim
+
+Fase 3–7 dikerjakan **1 developer** (full-stack per dokumen). Fase 8–10 dikerjakan 2 developer, masing-masing di worktree terpisah. Lihat `docs/team.md`.
+
 ## Fase
 
 ### Fase 0 — Fondasi
@@ -95,7 +99,7 @@ Disusun oleh Narto (PM), 2026-12-09. Acuan: [prd.md](prd.md) dan keputusan di [p
 | 0 Fondasi | PASS | QA ulang: 85 test hijau. Satu minor (test warna tema) di-waive PM. Lihat docs/qa/fase-0-hasil.md. |
 | 1 Access | PASS (a4c732c) | QA #1: 1 minor (input rusak → 500), sudah diperbaiki; QA ulang PASS tanpa temuan. |
 | 2 Master Data | PASS | QA #1: 1 minor (key terjemahan duplikat), sudah diperbaiki; QA ulang PASS. Pagination belum dicek visual, dibawa ke QA Fase 3. |
-| 3 Quotation | Belum mulai | |
+| 3 Quotation | PASS | QA #1: 1 major (pembulatan diskon saat duplikat), 1 minor (checkbox rusak); diperbaiki, QA ulang PASS. Pagination visual Fase 2 juga terverifikasi. |
 | 4 Purchase Order | Belum mulai | |
 | 5 Surat Jalan | Belum mulai | |
 | 6 Invoice | Belum mulai | |

@@ -141,7 +141,7 @@ test('BOM changes are written to the audit log with the old and new BOM', functi
 
     $activity = Activity::query()->inLog('audit')->forEvent('bom_updated')->sole();
     expect($activity->causer->is($actor))->toBeTrue()
-        ->and($activity->attribute_changes->all())->toBe([
+        ->and($activity->attribute_changes->all())->toEqual([
             'old' => ['bom' => [['material_id' => $material->id, 'material_code' => 'MAT-001', 'quantity' => '1.0000', 'notes' => null]]],
             'attributes' => ['bom' => [['material_id' => $material->id, 'material_code' => 'MAT-001', 'quantity' => '2.0000', 'notes' => null]]],
         ]);

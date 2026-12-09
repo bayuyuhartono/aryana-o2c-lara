@@ -5,7 +5,6 @@
 @php
     $upcomingModules = [
         __('Transactions') => [
-            'quotation.read' => __('Quotations'),
             'purchase_order.read' => __('Purchase Orders'),
             'delivery.read' => __('Delivery Notes'),
             'invoice.read' => __('Invoices'),
@@ -34,10 +33,19 @@
         <a href="{{ route('dashboard') }}" @class(['menu-active' => request()->routeIs('dashboard')])>{{ __('Dashboard') }}</a>
     </li>
 
+    @can('quotation.read')
+        <li class="menu-title mt-2">{{ __('Transactions') }}</li>
+        <li>
+            <a href="{{ route('quotations.index') }}" @class(['menu-active' => request()->routeIs('quotations.*')])>{{ __('Quotations') }}</a>
+        </li>
+    @endcan
+
     @foreach ($upcomingModules as $group => $items)
         @php($visibleItems = array_filter($items, fn (string $label, string $permission): bool => auth()->user()->can($permission), ARRAY_FILTER_USE_BOTH))
         @if ($visibleItems !== [])
-            <li class="menu-title mt-2">{{ $group }}</li>
+            @unless ($group === __('Transactions') && auth()->user()->can('quotation.read'))
+                <li class="menu-title mt-2">{{ $group }}</li>
+            @endunless
             @foreach ($visibleItems as $label)
                 <li class="menu-disabled">
                     <span class="justify-between">

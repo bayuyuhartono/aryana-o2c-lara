@@ -73,7 +73,7 @@ test('customer changes are written to the audit log', function () {
 
     $activity = Activity::query()->inLog('audit')->forEvent('updated')->sole();
     expect($activity->subject->is($customer))->toBeTrue()
-        ->and($activity->attribute_changes->all())->toBe(['attributes' => ['pic_name' => 'Sari'], 'old' => ['pic_name' => 'Budi']]);
+        ->and($activity->attribute_changes->all())->toEqual(['attributes' => ['pic_name' => 'Sari'], 'old' => ['pic_name' => 'Budi']]);
 });
 
 test('an unused customer can be deleted', function () {

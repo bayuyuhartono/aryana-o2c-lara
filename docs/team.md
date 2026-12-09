@@ -13,6 +13,26 @@ Ditetapkan oleh Narto, 2026-12-09.
 
 Pembagian backend/web hanya titik awal. Pembagian sebenarnya ditetapkan Narto per fase berdasarkan kepemilikan file.
 
+## Formasi per fase (keputusan user, 2026-12-09)
+
+| Fase | Formasi |
+|---|---|
+| 3–7 (dokumen transaksi) | **1 developer**, full-stack per dokumen dari migration sampai UI. Usulan Narto: Sunyotok. Handoko istirahat. |
+| 8–10 (cetak, dashboard, laporan) | 2 developer. Masing-masing kerja di git worktree dan branch sendiri, dan Narto yang merge. |
+
+## Database dan test (keputusan user, 2026-12-09)
+
+- **Lokal memakai MySQL**, sama seperti production. Database dev: `acm_o2c` (lihat `.env`). Akses lokal: root tanpa password di `127.0.0.1:3306`.
+- `phpunit.xml` memakai database test `acm_o2c_test`. Karena beberapa agent menjalankan test bersamaan, **setiap agent wajib memakai database test sendiri**:
+
+  ```
+  DB_DATABASE=acm_o2c_test_<nama> php artisan test --parallel --compact
+  ```
+
+  `<nama>` adalah `narto`, `sunyotok`, `handoko`, atau `wardoyo`. Database dasarnya sudah dibuat. Mode `--parallel` otomatis membuat `acm_o2c_test_<nama>_test_N`.
+- Menjalankan satu file atau filter boleh tanpa `--parallel`, tapi tetap dengan `DB_DATABASE` milik sendiri.
+- Untuk QA manual atau browser, pakai database sementara sendiri (misalnya `acm_o2c_qa`) lewat env `DB_DATABASE`, lalu hapus setelah selesai. Jangan memakai `acm_o2c` milik dev.
+
 ## Alur per fase
 
 1. Narto menulis desain dan kontrak fase di `docs/qa/fase-N-kontrak.md` (kalau perlu), lalu membagi tugas.
@@ -40,7 +60,7 @@ Pembagian backend/web hanya titik awal. Pembagian sebenarnya ditetapkan Narto pe
 - **Sumber kebenaran:** `docs/prd.md`, kolom Keputusan di `docs/prd-review.md`, `docs/plan.md`, kontrak fase, dan skill di `.claude/skills/`. Kalau ada yang bertentangan, keputusan Narto yang terbaru berlaku.
 - **Jangan menebak.** Kalau ada keputusan produk atau desain yang belum jelas, tanya Narto dulu. Sambil menunggu, kerjakan bagian yang tidak bergantung pada keputusan itu.
 - **Hanya ubah file milik sendiri** sesuai pembagian fase. Kalau butuh perubahan di file orang lain, lewat Narto.
-- **Jangan menimpa file utuh-utuh** kalau file itu mungkin dibuat orang lain. Baca dulu isinya, lalu tambahkan. Setiap file `lang/id.json` hanya punya satu pemilik; khusus `app/Domains/Access/lang/id.json`, pemiliknya Handoko.
+- **Jangan menimpa file utuh-utuh** kalau file itu mungkin dibuat orang lain. Baca dulu isinya, lalu tambahkan. Setiap file `lang/id.json` hanya punya satu pemilik; khusus `app/Domains/Access/lang/id.json`, pemiliknya Handoko. Selama Fase 3–7, `lang/id.json` root dipegang developer yang sedang aktif (Sunyotok).
 - **Developer dan QA tidak melakukan commit**, tidak menambah dependensi, dan tidak mengubah `docs/`, kecuali file laporan QA.
 - **Laporan** berisi: file yang diubah, hasil test, penyimpangan dari tugas beserta alasannya, dan hal yang perlu diputuskan.
 - **Kanal komunikasi:**

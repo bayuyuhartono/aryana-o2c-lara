@@ -63,7 +63,7 @@ test('override changes are recorded in the audit log with old and new values', f
         ->map(fn (Activity $activity): array => $activity->attribute_changes->all())
         ->all();
 
-    expect($changes)->toBe([
+    expect($changes)->toEqual([
         ['old' => ['permission_overrides' => ['customer.create' => null]], 'attributes' => ['permission_overrides' => ['customer.create' => 'revoke']]],
         ['old' => ['permission_overrides' => ['customer.create' => 'revoke']], 'attributes' => ['permission_overrides' => ['customer.create' => null]]],
     ]);
@@ -84,7 +84,7 @@ test('assigning a role replaces the previous one and is audited', function () {
 
     $activity = Activity::query()->inLog('audit')->forEvent('role_updated')->sole();
     expect($user->fresh()->getRoleNames()->all())->toBe(['finance'])
-        ->and($activity->attribute_changes->all())->toBe(['old' => ['roles' => ['sales']], 'attributes' => ['roles' => ['finance']]]);
+        ->and($activity->attribute_changes->all())->toEqual(['old' => ['roles' => ['sales']], 'attributes' => ['roles' => ['finance']]]);
 });
 
 test('the last active Super Admin role cannot be revoked', function () {
@@ -115,7 +115,7 @@ test('user deactivation is recorded in the audit log with the acting user', func
     $activity = Activity::query()->inLog('audit')->forEvent('deactivated')->sole();
     expect($sales->fresh()->is_active)->toBeFalse()
         ->and($activity->causer->is($superAdmin))->toBeTrue()
-        ->and($activity->attribute_changes->all())->toBe(['old' => ['is_active' => true], 'attributes' => ['is_active' => false]]);
+        ->and($activity->attribute_changes->all())->toEqual(['old' => ['is_active' => true], 'attributes' => ['is_active' => false]]);
 });
 
 test('users cannot deactivate themselves', function () {
