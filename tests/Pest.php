@@ -18,6 +18,11 @@ pest()->extend(TestCase::class)
  // ->use(RefreshDatabase::class)
     ->in('Feature');
 
+// Real multi-process tests against MySQL; excluded from the default run, see phpunit.xml.
+pest()->extend(TestCase::class)
+    ->group('concurrency')
+    ->in('Concurrency');
+
 /*
 |--------------------------------------------------------------------------
 | Expectations
