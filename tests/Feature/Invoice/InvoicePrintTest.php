@@ -5,6 +5,7 @@ use App\Domains\Invoice\Actions\VoidInvoice;
 use App\Domains\Invoice\Enums\InvoiceDocumentStatus;
 use App\Domains\Invoice\Models\Invoice;
 use App\Domains\Invoice\Print\BuildInvoicePrintData;
+use App\Domains\Shared\Print\CompanyProfile;
 use App\Domains\Shared\Support\Terbilang;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -147,4 +148,52 @@ test('only roles with invoice.print can print', function (string $key, bool $all
 
 test('guests are sent to login', function () {
     $this->get(route('invoices.print', $this->invoice))->assertRedirect(route('login'));
+});
+
+test('the company logo is resolved from a path relative to the project root', function () {
+    config(['company.logo_path' => 'resources/images/company-logo.png']);
+
+    expect(CompanyProfile::toArray()['logo_path'])->toBe(base_path('resources/images/company-logo.png'));
+});
+
+test('an absolute logo path keeps working', function () {
+    $absolute = base_path('resources/images/company-logo.png');
+    config(['company.logo_path' => $absolute]);
+
+    expect(CompanyProfile::toArray()['logo_path'])->toBe($absolute);
+});
+
+test('a missing or empty logo file means no logo and no error', function (string $path) {
+    config(['company.logo_path' => $path]);
+    $doc = app(BuildInvoicePrintData::class)->handle($this->invoice);
+
+    expect(CompanyProfile::toArray()['logo_path'])->toBe('')
+        ->and(view('invoice.print-a4', ['doc' => $doc])->render())->not->toContain('<img');
+})->with(['missing relative' => 'resources/images/nope.png', 'missing absolute' => '/no/such/logo.png', 'empty' => '']);
+
+test('the A4 page carries the logo image and the dot matrix page never does', function () {
+    config(['company.logo_path' => 'resources/images/company-logo.png']);
+    $doc = app(BuildInvoicePrintData::class)->handle($this->invoice);
+
+    expect(view('invoice.print-a4', ['doc' => $doc])->render())->toContain('<img src="'.base_path('resources/images/company-logo.png').'"')
+        ->and(view('invoice.print-dot-matrix', ['doc' => $doc])->render())->not->toContain('<img')->not->toContain('company-logo');
+});
+
+test('.env.example documents the dummy letterhead and the logo path', function () {
+    $example = file_get_contents(base_path('.env.example'));
+
+    expect($example)->toContain('COMPANY_NAME="PT Anugerah Cipta Mandiri"')
+        ->toContain('COMPANY_LOGO_PATH=resources/images/company-logo.png')
+        ->and(file_exists(base_path('resources/images/company-logo.png')))->toBeTrue();
+});
+
+test('document numbers in the A4 meta block never wrap, while long names and addresses still can', function () {
+    $this->invoice->forceFill(['customer_snapshot' => [...$this->invoice->customer_snapshot, 'company_name' => str_repeat('PT Nama Perusahaan Sangat Panjang ', 4)]])->save();
+    $html = view('invoice.print-a4', ['doc' => app(BuildInvoicePrintData::class)->handle($this->invoice->fresh())])->render();
+
+    expect($html)->toContain('<td class="nowrap">INV-ACM/2026/12/001</td>')
+        ->toContain('<td class="nowrap">'.$this->s['order']->number.'</td>')
+        ->toContain('<span class="nowrap">'.$this->s['sj1']->number.'</span>')
+        ->toContain('.nowrap { white-space: nowrap; }')
+        ->and(preg_match('/<td class="nowrap">[^<]*Sangat Panjang/', $html))->toBe(0);
 });

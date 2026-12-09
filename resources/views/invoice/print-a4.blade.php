@@ -5,7 +5,7 @@
 
     <table class="meta">
         <tr>
-            <td class="label">{{ __('Number') }}</td><td>{{ $doc['number'] }}</td>
+            <td class="label">{{ __('Number') }}</td><td class="nowrap">{{ $doc['number'] }}</td>
             <td class="label">{{ __('Customer') }}</td><td>{{ $doc['customer']['name'] }}</td>
         </tr>
         <tr>
@@ -17,11 +17,11 @@
             <td class="label">{{ __('NPWP') }}</td><td>{{ $doc['customer']['npwp'] ?? '—' }}</td>
         </tr>
         <tr>
-            <td class="label">{{ __('PO number') }}</td><td>{{ $doc['purchase_order_number'] }}</td>
-            <td class="label">{{ __('Customer PO number') }}</td><td>{{ $doc['customer_po_number'] ?? '—' }}</td>
+            <td class="label">{{ __('PO number') }}</td><td class="nowrap">{{ $doc['purchase_order_number'] }}</td>
+            <td class="label">{{ __('Customer PO number') }}</td><td class="nowrap">{{ $doc['customer_po_number'] ?? '—' }}</td>
         </tr>
         <tr>
-            <td class="label">{{ __('Delivery Notes') }}</td><td colspan="3">{{ implode(', ', $doc['delivery_note_numbers']) }}</td>
+            <td class="label">{{ __('Delivery Notes') }}</td><td colspan="3">@foreach ($doc['delivery_note_numbers'] as $deliveryNoteNumber)<span class="nowrap">{{ $deliveryNoteNumber }}</span>@if (! $loop->last), @endif @endforeach</td>
         </tr>
     </table>
 

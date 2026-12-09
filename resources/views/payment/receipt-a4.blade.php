@@ -4,7 +4,7 @@
     @php use App\Domains\Shared\Print\PrintFormat; @endphp
 
     <table class="meta">
-        <tr><td class="label">{{ __('Receipt number') }}</td><td>{{ $doc['number'] }}</td></tr>
+        <tr><td class="label">{{ __('Receipt number') }}</td><td class="nowrap">{{ $doc['number'] }}</td></tr>
         <tr><td class="label">{{ __('Payment date') }}</td><td>{{ PrintFormat::longDate($doc['date']) }}</td></tr>
         <tr><td class="label">{{ __('Received from') }}</td><td>{{ $doc['received_from'] }}</td></tr>
         <tr><td class="label">{{ __('The sum of') }}</td><td><strong>{{ $doc['in_words'] }}</strong></td></tr>
