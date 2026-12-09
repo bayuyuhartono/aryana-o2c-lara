@@ -106,7 +106,7 @@ Ganti nilai di dalam `< >` dengan nilai asli. Semua perintah dijalankan di folde
     php artisan app:preflight
     ```
     Semua baris harus `OK` dan perintah berakhir dengan "All checks passed." (exit code 0). Perbaiki setiap baris `GAGAL` lalu ulangi.
-13. **Uji login Super Admin.** Buka `https://<domain-anda>`, masuk dengan `SUPER_ADMIN_EMAIL` dan `SUPER_ADMIN_PASSWORD`, lalu **ganti password segera** (Profil → Ubah password). Setelah itu hapus nilai `SUPER_ADMIN_PASSWORD` dari `.env` atau ganti dengan string acak, lalu `php artisan config:cache` lagi.
+13. **Uji login Super Admin.** Buka `https://<domain-anda>`, masuk dengan `SUPER_ADMIN_EMAIL` dan `SUPER_ADMIN_PASSWORD`, lalu **ganti password segera**: aplikasi belum punya layar ganti password sendiri, jadi ubah lewat menu manajemen pengguna (edit akun Super Admin, isi password baru). Setelah itu hapus nilai `SUPER_ADMIN_PASSWORD` dari `.env` atau ganti dengan string acak, lalu `php artisan config:cache` lagi.
 14. **Uji cepat:** buka halaman dashboard dan daftar klien, buat satu quotation uji lalu cetak PDF-nya, kemudian hapus data uji.
 
 ## Membaca hasil preflight
