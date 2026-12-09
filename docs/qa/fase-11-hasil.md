@@ -28,3 +28,14 @@ Yono, branch `phase-11-integration`, HEAD `a1848cf`. **0 blocker / 0 major / 4 m
 Nit: (a) entri audit berantai (`closed`/`reopened` PO, `closed`/`issued` Invoice, `delivery_status_changed`) mengambil causer dari sesi login, bukan dari user yang dikirim ke Action; test H1 memakai `actingAs()`. Lewat HTTP tidak masalah, tetapi dari CLI/tinker causer kosong. (b) `C5` punya ternary dengan dua cabang identik (kode mati). Barrier concurrency berbasis waktu (`start_at` +4 detik): kalau boot worker lebih lama, balapan melemah tanpa test gagal.
 
 DB sementara `acm_o2c_qa_yono` sudah di-DROP.
+
+# Re-QA Fase 11 (sempit)
+
+Yono, branch `phase-11-integration`, HEAD `64d9ae2`. **0 blocker / 0 major / 0 minor.** Keempat koreksi tertutup.
+
+| Pemeriksaan | Hasil |
+|---|---|
+| (1) Panduan deploy | PASS. B.13: `SUPER_ADMIN_PASSWORD` tidak dikosongkan, diganti string acak (`openssl rand -base64 32`); tabel preflight selaras. `php -v` dan pemilihan binary PHP 8.5 sebelum `composer install`. `git clone` lewat deploy key read-only (tanpa write access) dengan `~/.ssh/config`. Update tanpa `db:seed`, dengan alasan (`syncPermissions` menimpa hak admin) dan jalur migration data; `db:seed` hanya instalasi pertama, termasuk di cadangan upload manual dan tabel preflight. |
+| (2) Test audit revisi PO | PASS. Test H1 kini meng-assert causer, waktu, `reason` hanya di nilai baru, qty lama 10 → baru 20, harga satuan, dan harga material 10.000 → 15.000. Lulus (23 assertion). Total ada di snapshot revisi, diterima. |
+| (3) Konkurensi | PASS. Barrier berbasis kesiapan: tiap worker menulis `ready-N`, test menunggu semua siap (batas 60 detik, gagal kalau ada yang tidak siap), lalu membuat file `go`. Ternary C5 diganti satu ekspresi. `--group=concurrency`: 5 test lulus, 58 assertion. |
+| (4) Catatan causer berantai | PASS. Ada di `fase-11-matriks-audit.md` (sesi login, bukan user Action; kosong dari CLI/tinker; diterima). |
