@@ -86,3 +86,18 @@ test('the master data menu follows the read permissions', function () {
         ->get(route('dashboard'))
         ->assertSee('href="'.route('materials.index').'"', escape: false);
 });
+
+test('the reports link follows report.read', function () {
+    $link = 'href="'.route('reports.index').'"';
+
+    $this->actingAs(User::factory()->create()->assignRole(DefaultRole::Finance->value))
+        ->get(route('dashboard'))
+        ->assertSee($link, escape: false);
+
+    $revoked = User::factory()->create()->assignRole(DefaultRole::Finance->value);
+    app(SetUserPermissionOverride::class)->handle($revoked, 'report.read', OverrideEffect::Revoke);
+
+    $this->actingAs($revoked)
+        ->get(route('dashboard'))
+        ->assertDontSee($link, escape: false);
+});

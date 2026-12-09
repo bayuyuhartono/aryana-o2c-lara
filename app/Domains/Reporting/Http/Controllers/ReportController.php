@@ -68,6 +68,7 @@ class ReportController extends Controller
             'criteria' => $criteria,
             'rows' => $report->paginate($criteria, 50)->withQueryString(),
             'totals' => $totals,
+            'summaries' => $report->summaries($criteria),
             'comparison' => $comparison,
             'selects' => $selects,
             'previousRange' => $criteria->range->yearAgo(),

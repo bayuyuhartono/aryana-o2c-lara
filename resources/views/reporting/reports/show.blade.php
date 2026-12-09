@@ -150,5 +150,23 @@
         </div>
     </div>
 
+    @foreach ($summaries as $summary)
+        <div class="card mt-4 border border-base-300 bg-base-100">
+            <div class="card-body gap-2 p-5">
+                <h2 class="card-title text-base">{{ $summary->title }}</h2>
+                <table class="table">
+                    <tbody>
+                        @foreach ($summary->rows as $label => $value)
+                            <tr>
+                                <td>{{ $label }}</td>
+                                <td class="text-right">{{ ReportValueFormatter::format($summary->type, $value) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endforeach
+
     <div class="mt-4">{{ $rows->links() }}</div>
 </x-layouts.app>

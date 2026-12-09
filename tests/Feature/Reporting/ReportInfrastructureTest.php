@@ -9,6 +9,7 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use Tests\Feature\Reporting\Fixtures\DatedQuotationReport;
 use Tests\Feature\Reporting\Fixtures\QuotationListReport;
 
 uses(RefreshDatabase::class);
@@ -16,7 +17,7 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     app()->setLocale('id');
     $this->seed(RoleSeeder::class);
-    app()->instance(ReportRegistry::class, new ReportRegistry([new QuotationListReport]));
+    app()->instance(ReportRegistry::class, new ReportRegistry([new QuotationListReport, new DatedQuotationReport]));
 });
 
 function reportUser(?DefaultRole $role = DefaultRole::Management): User
@@ -157,7 +158,8 @@ test('the Excel export is a real spreadsheet with numeric rupiah, a title block 
 
     expect($response->headers->get('content-type'))->toContain('spreadsheetml.sheet');
 
-    $sheet = IOFactory::load($response->baseResponse->getFile()->getPathname())->getActiveSheet();
+    $spreadsheet = IOFactory::load($response->baseResponse->getFile()->getPathname());
+    $sheet = $spreadsheet->getActiveSheet();
     $cells = $sheet->toArray(null, true, false, false);
 
     expect($cells[0][0])->toBe('Quotation List')
@@ -174,6 +176,11 @@ test('the Excel export is a real spreadsheet with numeric rupiah, a title block 
 
     $rupiahCell = 'C'.($header + 2);
     expect($sheet->getStyle($rupiahCell)->getNumberFormat()->getFormatCode())->toBe('#,##0');
+
+    // PhpSpreadsheet keeps worksheet cycles alive; free them so long single-process runs stay under the memory limit.
+    $spreadsheet->disconnectWorksheets();
+    unset($sheet, $spreadsheet, $response);
+    gc_collect_cycles();
 });
 
 test('the PDF export is a landscape PDF download', function () {
@@ -185,7 +192,26 @@ test('the PDF export is a landscape PDF download', function () {
         ->assertDownload('quotation-list_2026-03-01_2026-03-31.pdf');
 
     expect($response->headers->get('content-type'))->toContain('application/pdf');
+
+    unset($response);
+    gc_collect_cycles();
 });
+
+test('finance can export both formats because it holds report.print', function (string $format, string $contentType) {
+    Quotation::factory()->sent()->create(['document_date' => '2026-03-10']);
+
+    $response = $this->actingAs(reportUser(DefaultRole::Finance))
+        ->get(route('reports.export', ['key' => 'quotation-list', 'format' => $format] + march()))
+        ->assertOk();
+
+    expect($response->headers->get('content-type'))->toContain($contentType);
+
+    unset($response);
+    gc_collect_cycles();
+})->with([
+    'xlsx' => ['xlsx', 'spreadsheetml.sheet'],
+    'pdf' => ['pdf', 'application/pdf'],
+]);
 
 test('exports need report.print and a valid format', function () {
     $this->actingAs(reportUser(DefaultRole::Sales))
@@ -195,4 +221,52 @@ test('exports need report.print and a valid format', function () {
     $this->actingAs(reportUser())
         ->get(route('reports.export', ['key' => 'quotation-list', 'format' => 'csv'] + march()))
         ->assertSessionHasErrors('format');
+});
+
+test('the Excel total label is plain text even when the first column is a date', function () {
+    Quotation::factory()->sent()->create(['document_date' => '2026-03-10', 'number' => 'QT-A', 'grand_total' => 1_250_500]);
+    Quotation::factory()->approved()->create(['document_date' => '2026-03-11', 'number' => 'QT-B', 'grand_total' => 750_000]);
+
+    $response = $this->actingAs(reportUser())
+        ->get(route('reports.export', ['key' => 'dated-quotations', 'format' => 'xlsx'] + march()))
+        ->assertOk();
+
+    $spreadsheet = IOFactory::load($response->baseResponse->getFile()->getPathname());
+    $sheet = $spreadsheet->getActiveSheet();
+    $cells = $sheet->toArray(null, true, false, false);
+    $header = array_search('Date', array_column($cells, 0), true);
+
+    expect($cells[$header + 3][0])->toBe('Total')
+        ->and($cells[$header + 3][2])->toBe(2000500);
+
+    // Summaries follow the total row after a blank line: title, then label => value rows with number formats.
+    expect($cells[$header + 5][0])->toBe('Per status')
+        ->and($cells[$header + 6])->toMatchArray(['Sent', 1250500])
+        ->and($cells[$header + 7])->toMatchArray(['Approved', 750000])
+        ->and($cells[$header + 10][1])->toBe(2)
+        ->and($sheet->getStyle('B'.($header + 7 + 1))->getNumberFormat()->getFormatCode())->toBe('#,##0');
+
+    $spreadsheet->disconnectWorksheets();
+    unset($sheet, $spreadsheet, $response);
+    gc_collect_cycles();
+});
+
+test('the PDF export renders the total label and the summaries for a date-first report', function () {
+    Quotation::factory()->sent()->create(['document_date' => '2026-03-10']);
+
+    $this->actingAs(reportUser())
+        ->get(route('reports.export', ['key' => 'dated-quotations', 'format' => 'pdf'] + march()))
+        ->assertOk()
+        ->assertDownload('dated-quotations_2026-03-01_2026-03-31.pdf');
+
+    gc_collect_cycles();
+});
+
+test('the screen shows summaries below the total row, formatted by their type', function () {
+    Quotation::factory()->sent()->create(['document_date' => '2026-03-10']);
+
+    $this->actingAs(reportUser())
+        ->get(route('reports.show', ['key' => 'dated-quotations'] + march()))
+        ->assertOk()
+        ->assertSeeInOrder(['Total', 'Per status', 'Sent', 'Rp 1.250.500', 'Approved', 'Rp 750.000', 'Counts', 'Documents', '2']);
 });
