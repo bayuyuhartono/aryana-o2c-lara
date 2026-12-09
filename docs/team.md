@@ -38,7 +38,7 @@ Pembagian backend/web hanya titik awal. Pembagian sebenarnya ditetapkan Narto pe
 ## Batas beban CPU (keputusan user, 2026-12-09)
 
 Laptop sempat panas karena dua agent menjalankan full suite paralel bersamaan.
-- Test paralel **wajib** memakai `--processes=3`: `DB_DATABASE=acm_o2c_test_<nama> php artisan test --parallel --processes=3 --compact` (sekitar 90 detik untuk sekitar 1.100 test).
+- Test paralel **wajib** memakai `--processes=2`: `DB_DATABASE=acm_o2c_test_<nama> php artisan test --parallel --processes=2 --compact` (sekitar 2,5 menit untuk sekitar 1.200 test; 3 proses sempat memicu CPU ≥ 90% saat Chrome/Spotlight sibuk).
 - Full suite cukup **sekali di akhir langkah**. Selama kerja, jalankan file test yang relevan tanpa `--parallel`.
 - **Jangan menjalankan full suite bersamaan dengan agent lain.** Sebelum full suite, minta giliran ke Narto, dan lapor setelah selesai.
 - Narto boleh menghentikan paksa test kalau CPU ≥ 90%. Test yang dihentikan paksa bukan kegagalan.
