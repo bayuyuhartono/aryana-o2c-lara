@@ -2,6 +2,7 @@
 
 namespace App\Domains\Reporting;
 
+use App\Domains\Reporting\Reports\ReportRegistry;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -12,7 +13,9 @@ class ReportingServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(ReportRegistry::class, fn ($app): ReportRegistry => new ReportRegistry([
+            // One report per line, so parallel branches merge cleanly.
+        ]));
     }
 
     /**
