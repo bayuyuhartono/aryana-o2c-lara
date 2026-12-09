@@ -71,6 +71,14 @@ class ReceivablesAgingReport extends AbstractQueryReport
 
     protected function transform(object $row): array
     {
-        return $this->source->present($row);
+        $values = $this->source->present($row);
+        $values['paid_amount'] = $values['paid_amount'] === 0 ? null : $values['paid_amount'];
+
+        return $values;
+    }
+
+    public function exportFileName(ReportCriteria $criteria): string
+    {
+        return $this->key().'_'.$criteria->asOfDate->toDateString();
     }
 }

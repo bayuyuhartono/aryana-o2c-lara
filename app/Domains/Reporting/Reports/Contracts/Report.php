@@ -81,6 +81,11 @@ interface Report
     public function summaries(ReportCriteria $criteria): array;
 
     /**
+     * Download file name without extension; most reports use "{key}_{from}_{to}", snapshot reports their own date.
+     */
+    public function exportFileName(ReportCriteria $criteria): string;
+
+    /**
      * Optional explanatory note shown above the table and in exports.
      */
     public function note(): ?string;

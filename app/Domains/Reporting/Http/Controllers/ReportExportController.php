@@ -21,7 +21,7 @@ class ReportExportController extends Controller
         $report = $request->report();
         $criteria = $request->criteria();
         $summary = $options->summary($report, $criteria);
-        $name = $report->key().'_'.$criteria->range->from->toDateString().'_'.$criteria->range->to->toDateString();
+        $name = $report->exportFileName($criteria);
 
         if ($request->string('format')->toString() === 'pdf') {
             return Pdf::loadView('reporting.reports.pdf', [

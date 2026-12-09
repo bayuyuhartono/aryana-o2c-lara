@@ -41,11 +41,11 @@ class ReportFilterOptions
                 ReportFilter::Customer => $criteria->customerId ? Customer::query()->whereKey($criteria->customerId)->value('company_name') : null,
                 ReportFilter::Product => $criteria->productId ? Product::query()->whereKey($criteria->productId)->value('name') : null,
                 ReportFilter::Material => $criteria->materialId ? Material::query()->whereKey($criteria->materialId)->value('name') : null,
-                ReportFilter::Status => $report->filterOptions($filter)[$criteria->status] ?? null,
+                ReportFilter::Status => $criteria->status === null ? null : ($report->filterOptions($filter)[$criteria->status] ?? null),
                 ReportFilter::AsOfDate => $criteria->asOfDate->format('d/m/Y'),
-                ReportFilter::GroupBy => $report->filterOptions($filter)[$criteria->groupBy] ?? null,
-                ReportFilter::PaymentMethod => $report->filterOptions($filter)[$criteria->paymentMethod] ?? null,
-                ReportFilter::TaxType => $report->filterOptions($filter)[$criteria->taxType] ?? null,
+                ReportFilter::GroupBy => $criteria->groupBy === null ? null : ($report->filterOptions($filter)[$criteria->groupBy] ?? null),
+                ReportFilter::PaymentMethod => $criteria->paymentMethod === null ? null : ($report->filterOptions($filter)[$criteria->paymentMethod] ?? null),
+                ReportFilter::TaxType => $criteria->taxType === null ? null : ($report->filterOptions($filter)[$criteria->taxType] ?? null),
             };
 
             if ($value !== null) {
