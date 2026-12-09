@@ -29,7 +29,7 @@ test('the seeded Super Admin can log in with the password from the environment',
     $this->post(route('login.store'), [
         'email' => config('app.super_admin.email'),
         'password' => 'Secret-From-Env-123',
-    ])->assertRedirect(route('dashboard', absolute: false));
+    ])->assertRedirect(route('home', absolute: false));
 
     $this->assertAuthenticatedAs(User::query()->where('email', config('app.super_admin.email'))->sole());
 });

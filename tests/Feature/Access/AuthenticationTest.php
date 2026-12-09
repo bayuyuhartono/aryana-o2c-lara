@@ -28,7 +28,7 @@ test('user logs in with valid credentials and is sent to the dashboard', functio
         'password' => 'password',
     ]);
 
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('home', absolute: false));
     $this->assertAuthenticatedAs($user);
     expect(session()->getId())->not->toBe($sessionIdBeforeLogin);
 });
@@ -117,7 +117,7 @@ test('the seeded super admin can log in', function () {
     $this->post(route('login.store'), [
         'email' => config('app.super_admin.email'),
         'password' => 'Secret-Test#2026',
-    ])->assertRedirect(route('dashboard', absolute: false));
+    ])->assertRedirect(route('home', absolute: false));
 
     $this->assertAuthenticatedAs(User::query()->where('email', config('app.super_admin.email'))->sole());
     $this->get(route('dashboard'))->assertOk()->assertSee(config('app.super_admin.name'));

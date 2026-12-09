@@ -23,9 +23,11 @@
 @endphp
 
 <ul class="menu w-full gap-1 px-3">
-    <li>
-        <a href="{{ route('dashboard') }}" @class(['menu-active' => request()->routeIs('dashboard')])>{{ __('Dashboard') }}</a>
-    </li>
+    @can('dashboard.read')
+        <li>
+            <a href="{{ route('dashboard') }}" @class(['menu-active' => request()->routeIs('dashboard')])>{{ __('Dashboard') }}</a>
+        </li>
+    @endcan
 
     @php($transactionLinks = array_filter(
         [
