@@ -65,5 +65,6 @@
     "Age (days)": "Umur (hari)",
     "Outstanding Purchase Orders": "PO Outstanding (Sisa Kirim)",
     "Product code": "Kode produk",
-    "PO date": "Tanggal PO"
+    "PO date": "Tanggal PO",
+    "Per payment method": "Per metode pembayaran"
 }

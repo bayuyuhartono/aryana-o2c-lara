@@ -8,6 +8,7 @@ use App\Domains\Reporting\Enums\ReportFilter;
 use App\Domains\Reporting\Enums\ReportGroup;
 use App\Domains\Reporting\Reports\AbstractQueryReport;
 use App\Domains\Reporting\Reports\ReportColumn;
+use App\Domains\Reporting\Reports\ReportSummary;
 use App\Domains\Reporting\Support\ReportCriteria;
 use Illuminate\Database\Query\Builder;
 
@@ -52,8 +53,8 @@ class CashReceiptsReport extends AbstractQueryReport
     public function columns(): array
     {
         return [
-            new ReportColumn('receipt_number', __('Receipt number')),
             new ReportColumn('payment_date', __('Payment date'), ColumnType::Date),
+            new ReportColumn('receipt_number', __('Receipt number')),
             new ReportColumn('invoice_number', __('Invoice number')),
             new ReportColumn('customer', __('Customer')),
             new ReportColumn('method', __('Payment method')),
@@ -65,6 +66,17 @@ class CashReceiptsReport extends AbstractQueryReport
     public function totals(ReportCriteria $criteria): array
     {
         return ['amount' => $this->source->totals($criteria->range, $criteria->customerId, $this->method($criteria))['amount']];
+    }
+
+    public function summaries(ReportCriteria $criteria): array
+    {
+        $rows = [];
+
+        foreach ($this->source->totalsByMethod($criteria->range, $criteria->customerId, $this->method($criteria)) as $method => $subtotal) {
+            $rows[PaymentMethod::from($method)->label()] = $subtotal['amount'];
+        }
+
+        return $rows === [] ? [] : [new ReportSummary(__('Per payment method'), $rows)];
     }
 
     protected function query(ReportCriteria $criteria): Builder

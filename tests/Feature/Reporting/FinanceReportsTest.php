@@ -131,8 +131,12 @@ test('R8 the spreadsheet keeps rupiah as numbers and the total row adds up', fun
     $cells = IOFactory::load($xlsx->baseResponse->getFile()->getPathname())->getActiveSheet()->toArray(null, true, false, false);
     $total = collect($cells)->first(fn (array $row) => $row[0] === 'Total');
 
+    $subtotals = collect($cells)->keyBy(0);
+
     expect($total[6])->toBe(300_000)
-        ->and(collect($cells)->firstWhere(6, 250_000))->not->toBeNull();
+        ->and(collect($cells)->firstWhere(6, 250_000))->not->toBeNull()
+        ->and($subtotals->has('Per metode pembayaran'))->toBeTrue()
+        ->and($subtotals['Bank transfer'][1] ?? $subtotals['Transfer bank'][1])->toBe(300_000);
 });
 
 test('R9 the spreadsheet carries VAT and income tax 23 percentages and amounts', function () {
@@ -169,4 +173,22 @@ test('the report pages run a bounded number of queries without N+1', function (s
     $this->actingAs($user)->get(route('reports.show', ['key' => $key] + $this->period))->assertOk();
 
     expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(15);
+})->with(['outstanding-po', 'uninvoiced-delivery-notes', 'receivables-aging', 'cash-receipts', 'tax-summary']);
+
+test('R8 the page shows the subtotal per payment method under the total', function () {
+    Payment::factory()->verified()->create(['invoice_id' => $this->invoice->id, 'payment_date' => '2026-12-09', 'amount' => 50_000, 'method' => 'cash']);
+
+    $this->actingAs(financeUser(DefaultRole::Management))
+        ->get(route('reports.show', ['key' => 'cash-receipts'] + $this->period))
+        ->assertOk()->assertSee('Per metode pembayaran')->assertSeeInOrder(['Tunai', 'Rp 50.000']);
+
+    $this->get(route('reports.show', ['key' => 'cash-receipts', 'from' => '2020-01-01', 'to' => '2020-01-02']))
+        ->assertOk()->assertDontSee('Per metode pembayaran');
+});
+
+test('finance may export every finance report as xlsx and pdf', function (string $key) {
+    $finance = financeUser(DefaultRole::Finance);
+
+    $this->actingAs($finance)->get(route('reports.export', ['key' => $key, 'format' => 'xlsx'] + $this->period))->assertOk();
+    expect($this->actingAs($finance)->get(route('reports.export', ['key' => $key, 'format' => 'pdf'] + $this->period))->assertOk()->headers->get('content-type'))->toContain('application/pdf');
 })->with(['outstanding-po', 'uninvoiced-delivery-notes', 'receivables-aging', 'cash-receipts', 'tax-summary']);
