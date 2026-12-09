@@ -158,3 +158,23 @@ test('invoice range boundaries are inclusive', function () {
     expect($snapshot->pipelineInvoices)->toBe(2)
         ->and($snapshot->paidRevenue)->toBe(800_000);
 });
+
+test('purchase order range boundaries are inclusive on both ends', function () {
+    foreach (['2026-02-28', '2026-03-01', '2026-03-31', '2026-04-01'] as $date) {
+        PurchaseOrder::factory()->issued()->withProgress(delivered: 5)->create(['document_date' => $date]);
+    }
+
+    $snapshot = metricsFor(marchRange());
+
+    expect($snapshot->activeOrderCount)->toBe(2)
+        ->and($snapshot->pipelineOrders)->toBe(2)
+        ->and($snapshot->deliveredQuantity)->toBe(10);
+});
+
+test('delivery note range boundaries are inclusive on both ends', function () {
+    foreach (['2026-02-28', '2026-03-01', '2026-03-31', '2026-04-01'] as $date) {
+        DeliveryNote::factory()->issued()->create(['document_date' => $date]);
+    }
+
+    expect(metricsFor(marchRange())->pipelineDeliveryNotes)->toBe(2);
+});
