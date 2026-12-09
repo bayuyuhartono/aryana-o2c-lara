@@ -104,3 +104,22 @@ Format angka Indonesia (`1.250.500`) dan tanggal `09/12/2026` (atau `9 Desember 
 - `lang/id.json` root: **jangan diubah**. Teks baru masuk ke lang domain masing-masing. Kalau memang butuh kata umum baru, tanya Narto.
 - `bootstrap/providers.php`: tidak perlu diubah di fase ini.
 - Commit di branch `phase-8-printing` **boleh** (supaya merge rapi), tapi **jangan merge ke main**. Narto yang merge.
+
+## Keputusan setelah review parsial
+
+- Hak print **tetap mengikuti RoleSeeder**: `delivery.print` untuk ppic, `invoice.print` dan `payment.print` untuk finance (super-admin punya semua). Kalau klien ingin role lain ikut mencetak, cukup ubah matriks role atau override per user di aplikasi.
+- Bug lintas fase: key JSON global `Quantity` diterjemahkan "Takaran" oleh lang Product, sehingga layar QT, PO, SJ, dan invoice ikut menampilkan "Takaran". Narto yang memperbaikinya di main setelah merge Fase 8 dan 9.
+
+## Koreksi setelah QA #1: urutan pembayaran di kwitansi
+
+- Urutan "pembayaran ke-n" dan status "pelunasan" mengikuti **urutan verifikasi** (`verified_at`, lalu `id` sebagai penentu kalau sama), bukan urutan pencatatan.
+- Yang dihitung hanya pembayaran Verified yang tidak di-void. Kwitansi untuk pembayaran yang sudah di-void memakai posisi saat pembayaran itu diverifikasi, dengan penanda DIBATALKAN.
+- Sebuah kwitansi disebut **pelunasan** kalau jumlah kumulatif sampai dengan pembayaran itu (menurut urutan verifikasi) ≥ `amount_due`. Selain itu, kwitansi disebut **pembayaran sebagian**.
+
+## Koreksi setelah QA #2: kwitansi adalah dokumen historis
+
+Menggantikan aturan pengurutan di koreksi QA #1. Isi kwitansi **tidak boleh berubah** saat dicetak ulang. Posisi "cicilan ke-n" dan status pelunasan dihitung **pada saat pembayaran itu diverifikasi**, untuk kwitansi aktif maupun yang sudah di-void:
+
+- Pendahulu adalah pembayaran invoice yang sama dengan (`verified_at`, `id`) lebih awal, **dan** belum di-void pada saat itu (`voided_at` kosong atau `voided_at` > `verified_at` pembayaran ini).
+- n = jumlah pendahulu + 1. Kwitansi disebut pelunasan kalau Σ pendahulu + `amount` ≥ `amount_due`.
+- Konsekuensi yang diterima: kalau pembayaran tengah di-void setelah pelunasan lalu ada pembayaran baru, bisa muncul dua kwitansi dengan "cicilan ke-n" yang sama. Kwitansi yang di-void bertanda DIBATALKAN, dan nomor KW tetap unik.

@@ -104,7 +104,7 @@ Fase 3–7 dikerjakan **1 developer** (full-stack per dokumen). Fase 8–10 dike
 | 5 Surat Jalan | PASS | QA #1: 1 minor (delivery_status tidak dihitung ulang saat revisi PO); diperbaiki, QA ulang PASS. Browser dicek Narto lewat render HTML. |
 | 6 Invoice | PASS | QA #1: 1 minor (test penerimaan lemah) + celah clamp diskon saat revisi PO (dari eksplorasi QA); diperbaiki, QA ulang PASS. Diskon "menutup selisih" lulus 24 permutasi void. |
 | 7 Pembayaran, Closing & Kwitansi | PASS | QA #1: 1 major (invoice Rp0 tidak bisa Closed); diperbaiki, QA ulang PASS. Closing PO/invoice dua arah, KW saat verify, helper Terbilang. |
-| 8 Cetak | Belum mulai | |
-| 9 Dashboard | Belum mulai | |
+| 8 Cetak | PASS | QA #1: 1 major (urutan pelunasan kwitansi) + 2 minor; QA #2: 1 minor (kwitansi historis); QA ulang PASS. Branch phase-8-printing di-merge. |
+| 9 Dashboard | PASS | QA #1: 2 minor (intended redirect login, test lemah); QA #2: 1 minor (test batas K2); QA ulang PASS. Branch phase-9-dashboard di-merge. |
 | 10 Laporan & Export | Belum mulai | |
 | 11 Hardening & Rilis | Belum mulai | |
