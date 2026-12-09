@@ -32,6 +32,12 @@ class VoidInvoice
                 throw InvalidStatusTransition::between($locked->status, InvoiceDocumentStatus::Voided);
             }
 
+            if ($locked->pending_payment_count > 0) {
+                throw ValidationException::withMessages([
+                    'void_reason' => __('Finish (verify, reject or delete) the payments waiting for verification first.'),
+                ]);
+            }
+
             if ($locked->paid_amount > 0) {
                 throw ValidationException::withMessages(['void_reason' => __('An invoice with payments cannot be voided.')]);
             }

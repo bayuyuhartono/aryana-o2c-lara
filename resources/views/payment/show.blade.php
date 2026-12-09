@@ -17,12 +17,16 @@
             @endcan
             @if ($isPending)
                 @can('update', $payment)
-                    <a href="{{ route('payments.edit', $payment) }}" class="btn btn-ghost btn-sm">{{ __('Edit') }}</a>
+                    @if ($payment->invoiceAcceptsPayments())
+                        <a href="{{ route('payments.edit', $payment) }}" class="btn btn-ghost btn-sm">{{ __('Edit') }}</a>
+                    @endif
                 @endcan
                 @can('approve', $payment)
-                    <x-ui.confirm-modal id="verify-payment" :action="route('payments.verify', $payment)" method="POST"
-                        :title="__('Verify payment?')" :message="__('It gets a receipt number and counts towards the invoice.')"
-                        :trigger="__('Verify')" :confirm="__('Yes, verify')" trigger-class="btn btn-success btn-sm" confirm-class="btn btn-success" />
+                    @if ($payment->invoiceAcceptsPayments())
+                        <x-ui.confirm-modal id="verify-payment" :action="route('payments.verify', $payment)" method="POST"
+                            :title="__('Verify payment?')" :message="__('It gets a receipt number and counts towards the invoice.')"
+                            :trigger="__('Verify')" :confirm="__('Yes, verify')" trigger-class="btn btn-success btn-sm" confirm-class="btn btn-success" />
+                    @endif
                     @include('quotation._reason-modal', ['id' => 'reject-payment', 'action' => route('payments.reject', $payment), 'title' => __('Reject payment?'), 'trigger' => __('Reject'), 'field' => 'rejection_reason', 'required' => true])
                 @endcan
                 @can('delete', $payment)

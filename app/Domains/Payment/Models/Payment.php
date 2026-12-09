@@ -3,6 +3,7 @@
 namespace App\Domains\Payment\Models;
 
 use App\Domains\Customer\Models\Customer;
+use App\Domains\Invoice\Enums\InvoiceDocumentStatus;
 use App\Domains\Invoice\Models\Invoice;
 use App\Domains\Payment\Enums\PaymentMethod;
 use App\Domains\Payment\Enums\PaymentStatus;
@@ -51,6 +52,15 @@ class Payment extends Model
             'rejected_at' => 'datetime',
             'voided_at' => 'datetime',
         ];
+    }
+
+    /**
+     * The invoice can still take payments, so this one may be edited or verified. Rejecting and
+     * deleting a pending payment stay possible whatever the invoice status is.
+     */
+    public function invoiceAcceptsPayments(): bool
+    {
+        return in_array($this->invoice->status, [InvoiceDocumentStatus::Issued, InvoiceDocumentStatus::PartiallyPaid], true);
     }
 
     /**

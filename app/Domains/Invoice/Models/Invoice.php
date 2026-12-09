@@ -65,17 +65,19 @@ class Invoice extends Model
             'grand_total' => 'integer',
             'amount_due' => 'integer',
             'paid_amount' => 'integer',
+            'pending_payment_count' => 'integer',
             'issued_at' => 'datetime',
             'voided_at' => 'datetime',
         ];
     }
 
     /**
-     * Can still be voided: issued and unpaid, or closed because there was nothing to pay (amount due 0).
+     * Can still be voided: issued and unpaid with no payment waiting for verification, or closed because
+     * there was nothing to pay (amount due 0).
      */
     public function isVoidable(): bool
     {
-        return $this->paid_amount === 0 && match ($this->status) {
+        return $this->paid_amount === 0 && $this->pending_payment_count === 0 && match ($this->status) {
             InvoiceDocumentStatus::Issued => true,
             InvoiceDocumentStatus::Closed => $this->amount_due === 0,
             default => false,

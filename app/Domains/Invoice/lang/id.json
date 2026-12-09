@@ -36,5 +36,6 @@
     "Amount to pay": "Jumlah yang harus dibayar",
     "INVOICE": "INVOICE",
     "Payment to": "Pembayaran ke",
-    "Yours faithfully": "Hormat kami"
+    "Yours faithfully": "Hormat kami",
+    "Finish (verify, reject or delete) the payments waiting for verification first.": "Selesaikan (verifikasi/tolak/hapus) pembayaran yang menunggu verifikasi dulu."
 }

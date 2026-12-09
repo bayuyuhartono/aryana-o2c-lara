@@ -105,6 +105,11 @@ class PaymentController extends Controller
                 ->with('error', InvalidStatusTransition::notEditable($payment->status)->getMessage());
         }
 
+        if (! $payment->invoiceAcceptsPayments()) {
+            return redirect()->route('payments.show', $payment)
+                ->with('error', __('Payments can only be recorded for an issued or partially paid invoice.'));
+        }
+
         return view('payment.edit', $this->formData($payment, $payment->invoice));
     }
 

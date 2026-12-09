@@ -25,6 +25,11 @@ class CalculatePaymentTotals
             ->sum('amount');
     }
 
+    public function pendingCount(Invoice $invoice): int
+    {
+        return Payment::query()->where('invoice_id', $invoice->id)->where('status', PaymentStatus::Pending)->count();
+    }
+
     /**
      * What may still be recorded: amount due minus verified payments minus the other pending ones,
      * so two pending records can never add up to more than the invoice.

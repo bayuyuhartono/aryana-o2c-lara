@@ -4,13 +4,17 @@ namespace App\Domains\Payment\Actions;
 
 use App\Domains\Invoice\Models\Invoice;
 use App\Domains\Payment\Enums\PaymentStatus;
+use App\Domains\Payment\Events\PendingPaymentCountChanged;
 use App\Domains\Payment\Models\Payment;
 use App\Domains\Shared\Exceptions\InvalidStatusTransition;
 use Illuminate\Support\Facades\DB;
 
 class UpdatePendingPayment
 {
-    public function __construct(private SavePendingPayment $savePayment) {}
+    public function __construct(
+        private SavePendingPayment $savePayment,
+        private CalculatePaymentTotals $totals,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data
@@ -27,7 +31,10 @@ class UpdatePendingPayment
                 throw InvalidStatusTransition::notEditable($locked->status);
             }
 
-            return $this->savePayment->handle($locked, $invoice, $data);
+            $saved = $this->savePayment->handle($locked, $invoice, $data);
+            PendingPaymentCountChanged::dispatch($invoice->id, $this->totals->pendingCount($invoice));
+
+            return $saved;
         });
     }
 }

@@ -125,7 +125,16 @@ Jarwo (t14). <lokasi kode/HEAD>. **x blocker / y major / z minor.**
 
 Baris pertama **wajib** `Verdict: ...`. Ringkas: satu baris per skenario, tanpa narasi panjang. Bahasa laporan: Indonesia.
 
-## 9. Larangan keras
+## 9. Hemat token (wajib)
+
+- Bacaan wajib di bagian 3 cukup **sekali**. Untuk tugas berikutnya, baca hanya bagian yang ditunjuk brief.
+- Full suite cukup **sekali per tugas**. Selebihnya jalankan file test yang relevan.
+- **QA ulang**: baca kode dan test saja, tanpa tinker dan tanpa eksplorasi, kecuali diminta.
+- **Eksplorasi bebas** hanya di QA penuh, dan hanya sebanyak yang disebut brief (misalnya "maksimal 2 percobaan").
+- Laporan ringkas: skenario PASS cukup satu baris bukti. Langkah hitung ditulis hanya kalau diminta atau kalau angkanya salah.
+- Hindari membaca file besar utuh kalau cukup dengan `grep` atau rentang baris.
+
+## 10. Larangan keras
 
 - Mengubah file selain laporan QA.
 - Memakai DB `acm_o2c`, atau DB test milik agent lain (`_narto`, `_sunyotok`, `_handoko`, `_wardoyo`).

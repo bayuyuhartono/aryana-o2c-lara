@@ -5,6 +5,7 @@ namespace App\Domains\Payment\Actions;
 use App\Domains\Invoice\Models\Invoice;
 use App\Domains\Payment\Enums\PaymentStatus;
 use App\Domains\Payment\Events\InvoicePaidAmountChanged;
+use App\Domains\Payment\Events\PendingPaymentCountChanged;
 use App\Domains\Payment\Models\Payment;
 use App\Domains\PurchaseOrder\Models\PurchaseOrder;
 use App\Domains\Shared\Exceptions\InvalidStatusTransition;
@@ -47,6 +48,8 @@ class TransitionPayment
             $old = collect($changed)->mapWithKeys(fn (string $key): array => [$key => $locked->getRawOriginal($key)])->all();
             $new = collect($changed)->mapWithKeys(fn (string $key): array => [$key => $locked->getAttributes()[$key]])->all();
             $locked->saveQuietly();
+
+            PendingPaymentCountChanged::dispatch($invoice->id, $this->totals->pendingCount($invoice));
 
             if (in_array($next, [PaymentStatus::Verified, PaymentStatus::Voided], true)) {
                 InvoicePaidAmountChanged::dispatch($invoice->id, $this->totals->verified($invoice));

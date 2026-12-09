@@ -4,6 +4,7 @@ namespace App\Domains\Payment\Actions;
 
 use App\Domains\Invoice\Models\Invoice;
 use App\Domains\Payment\Enums\PaymentStatus;
+use App\Domains\Payment\Events\PendingPaymentCountChanged;
 use App\Domains\Payment\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -11,7 +12,10 @@ use Illuminate\Validation\ValidationException;
 
 class RecordPayment
 {
-    public function __construct(private SavePendingPayment $savePayment) {}
+    public function __construct(
+        private SavePendingPayment $savePayment,
+        private CalculatePaymentTotals $totals,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data  payment_date, amount, method, reference, notes.
@@ -31,7 +35,10 @@ class RecordPayment
                 'created_by' => $actor->id,
             ]);
 
-            return $this->savePayment->handle($payment, $locked, $data);
+            $saved = $this->savePayment->handle($payment, $locked, $data);
+            PendingPaymentCountChanged::dispatch($locked->id, $this->totals->pendingCount($locked));
+
+            return $saved;
         });
     }
 }
