@@ -26,7 +26,7 @@ final class ReceivablesAgingQuery
     public const array BUCKETS = ['not_due', 'days_1_30', 'days_31_60', 'over_60'];
 
     /**
-     * @return QueryBuilder rows with: invoice_id, invoice_number, invoice_date, due_date, customer_name, amount_due, paid_amount, remaining, not_due, days_1_30, days_31_60, over_60
+     * @return QueryBuilder rows with: as_of, invoice_id, invoice_number, invoice_date, due_date, customer_name, amount_due, paid_amount, remaining, not_due, days_1_30, days_31_60, over_60
      */
     public function query(?CarbonImmutable $asOf = null, ?int $customerId = null, ?DateRange $period = null): QueryBuilder
     {
@@ -43,6 +43,7 @@ final class ReceivablesAgingQuery
                 'invoices.paid_amount',
             ])
             ->selectRaw($this->remaining().' as remaining')
+            ->selectRaw('? as as_of', [$asOf->toDateString()])
             ->selectRaw($this->bucketSql('not_due'), $this->bindings('not_due', $asOf))
             ->selectRaw($this->bucketSql('days_1_30'), $this->bindings('days_1_30', $asOf))
             ->selectRaw($this->bucketSql('days_31_60'), $this->bindings('days_31_60', $asOf))
@@ -80,7 +81,7 @@ final class ReceivablesAgingQuery
      */
     public function present(object $record, ?CarbonImmutable $asOf = null): array
     {
-        $asOf ??= CarbonImmutable::today();
+        $asOf ??= CarbonImmutable::parse($record->as_of ?? 'today');
 
         return [
             'invoice_number' => (string) $record->invoice_number,
