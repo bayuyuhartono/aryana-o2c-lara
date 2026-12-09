@@ -23,6 +23,7 @@ final class ReportValueFormatter
         return match ($type) {
             ColumnType::Text => (string) $value,
             ColumnType::Integer => number_format((float) $value, 0, ',', '.'),
+            ColumnType::Decimal => rtrim(rtrim(number_format((float) $value, 4, ',', '.'), '0'), ','),
             ColumnType::Rupiah => Rupiah::format((int) $value),
             ColumnType::Percent => number_format((float) $value, 1, ',', '.').'%',
             ColumnType::Date => self::toDate($value)->format('d/m/Y'),

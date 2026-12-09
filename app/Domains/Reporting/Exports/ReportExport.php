@@ -147,6 +147,7 @@ class ReportExport implements FromGenerator, ShouldAutoSize, WithColumnFormattin
             $value === null || $value === '' => null,
             $type === ColumnType::Date => Date::PHPToExcel(ReportValueFormatter::toDate($value)),
             $type === ColumnType::Percent => (float) $value / 100,
+            $type === ColumnType::Decimal => (float) $value,
             $type === ColumnType::Rupiah, $type === ColumnType::Integer => is_numeric($value) ? $value + 0 : $value,
             default => (string) $value,
         };
@@ -156,6 +157,7 @@ class ReportExport implements FromGenerator, ShouldAutoSize, WithColumnFormattin
     {
         return match ($type) {
             ColumnType::Rupiah, ColumnType::Integer => '#,##0',
+            ColumnType::Decimal => '#,##0.####',
             ColumnType::Percent => '0.0%',
             ColumnType::Date => NumberFormat::FORMAT_DATE_DDMMYYYY,
             ColumnType::Text => null,

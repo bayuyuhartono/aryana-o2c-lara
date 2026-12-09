@@ -6,6 +6,7 @@ enum ColumnType: string
 {
     case Text = 'text';
     case Integer = 'integer';
+    case Decimal = 'decimal';
     case Rupiah = 'rupiah';
     case Percent = 'percent';
     case Date = 'date';
@@ -16,7 +17,7 @@ enum ColumnType: string
     public function isNumeric(): bool
     {
         return match ($this) {
-            self::Integer, self::Rupiah, self::Percent => true,
+            self::Integer, self::Decimal, self::Rupiah, self::Percent => true,
             default => false,
         };
     }
