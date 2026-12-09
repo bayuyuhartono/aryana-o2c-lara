@@ -21,7 +21,7 @@ itu sudah ditutup dengan test H1/H2 di bawah.
 |---|---|---|---|
 | 1 | Harga material diubah manual | `updated` pada Material (`latest_price` lama → baru) + baris `material_price_histories` (harga lama/baru, `changed_by`, `changed_at`, sumber manual) | `MAT`: **H1 a manual price change is audited with old and new price, the user and the time, and keeps a history row**; sebelumnya `MAT`: material changes including the price are written to the audit log |
 | 2 | Harga material otomatis dari PO, saat **issue** | `updated` pada Material + history sumber PO (referensi PO, `changed_by`) | `PO`: **H1 issuing with a master-data sync records the price change and the BOM update with old and new values and the user**; `PO`: issuing by a user with sync_master updates prices and the product template |
-| 3 | Harga material otomatis dari PO, saat **revisi** | sama dengan baris 2 | `PO`: **H1 a revision records old and new content, the reason and the user, and syncs prices with history**; `PO`: a revision syncs the master data for ticked lines |
+| 3 | Harga material otomatis dari PO, saat **revisi** | sama dengan baris 2 | `PO`: **H1 a revision records old and new content, the reason and the user, and syncs prices with history** (assert causer, waktu, `quantity` 10 → 20, harga bahan 10.000 → 15.000, `reason`; total sebelum/sesudah: snapshot revisi 1.000.000 → PO 2.000.000); `PO`: a revision syncs the master data for ticked lines |
 | 4 | Sinkronisasi BOM produk dari PO | `bom_updated` pada Product (BOM lama → baru, causer = pengguna yang menerbitkan atau merevisi) | `PO`: **H1 issuing with a master-data sync …** (assert `bom_updated`: causer, waktu, BOM lama `2.0000`, baru `3.0000`); `PRD`: BOM changes are written to the audit log with the old and new BOM; tidak ada entri jika BOM tidak berubah: `PRD`: an unchanged BOM does not add an audit entry |
 | 5 | Revisi PO | `revised` pada PO: `old` = isi sebelum, `attributes` = isi sesudah + `reason`; plus baris `purchase_order_revisions` (snapshot, `revised_by`) | `PO`: **H1 a revision records old and new content, the reason and the user …**; `PO`: a revision keeps the old version, line ids and number, and adds the suffix |
 | 6 | Issue PO | `issued` (status draft → issued, nomor) | `PO`: **H1 issuing a purchase order is audited with old and new status, the number, the user and the time** |
@@ -38,6 +38,11 @@ itu sudah ditutup dengan test H1/H2 di bawah.
 | 17 | Role user diganti | `role_updated` (role lama → baru) | `ACC`: assigning a role replaces the previous one and is audited; **H1 role assignment …** (causer dan waktu) |
 | 18 | Nonaktif/aktif user | `deactivated`/`activated` (`is_active` lama → baru) | `ACC`: user deactivation is recorded in the audit log with the acting user |
 | 19 | Master Customer dan Tax rate berubah | `updated` (`LogsAuditTrail`: lama/baru, causer dari sesi) | `Customer/CustomerActionsTest`: customer changes are written to the audit log; `Shared/AuditTrailTest`: tax rate changes record the old value, new value, and acting user |
+
+Catatan causer untuk entri berantai: entri yang dihasilkan efek samping (PO `closed`/`reopened`, Invoice `closed`/`issued`
+setelah pembayaran, dan `delivery_status_changed` pada PO) mengambil causer dari **sesi login**, bukan dari user yang
+dikirim ke Action. Dari CLI atau tinker causer-nya kosong. Ini diterima karena semua aksi pengguna lewat HTTP; test H1
+untuk entri ini memakai `actingAs()`.
 
 Catatan causer: catatan yang dibuat model (`updated` pada Material, Customer, TaxRate) mengambil causer dari sesi login;
 catatan yang dibuat Action memakai user yang dikirim ke Action. Test baru memanggil `actingAs()` pada kasus yang

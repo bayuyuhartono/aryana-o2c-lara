@@ -25,7 +25,6 @@ use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\TaxRateSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity;
 
@@ -533,10 +532,25 @@ test('H1 a revision records old and new content, the reason and the user, and sy
     revise($order, revisionData($order, ['quantity' => 20, 'materials' => bomRows('2', 15_000), 'sync_bom_to_master' => true]), $this->ppic);
 
     $entry = auditEntry($order, 'revised');
+    $old = $entry->attribute_changes['old'];
+    $new = $entry->attribute_changes['attributes'];
+    $pipe = fn (array $content): array => collect($content['items'][0]['materials'])->firstWhere('material_id', $this->pipe->id);
+
     expect($entry->causer->is($this->ppic))->toBeTrue()
         ->and($entry->created_at)->not->toBeNull()
-        ->and($entry->attribute_changes['attributes']['reason'])->toBe('Customer request')
-        ->and($entry->attribute_changes['old'])->not->toBe(Arr::except($entry->attribute_changes['attributes'], ['reason']));
+        ->and($entry->created_at->diffInSeconds(now(), true))->toBeLessThan(5)
+        ->and($new['reason'])->toBe('Customer request')
+        ->and($old)->not->toHaveKey('reason')
+        ->and($old['items'][0]['quantity'])->toBe(10)
+        ->and($new['items'][0]['quantity'])->toBe(20)
+        ->and($old['items'][0]['unit_price'])->toBe(100_000)
+        ->and($new['items'][0]['unit_price'])->toBe(100_000)
+        ->and($pipe($old)['unit_price'])->toBe(10_000)
+        ->and($pipe($new)['unit_price'])->toBe(15_000);
+
+    // Totals live in the stored revision snapshot (version before the change), not in the audit entry.
+    expect($order->revisions()->sole()->snapshot['header']['grand_total'])->toBe(1_000_000)
+        ->and($order->fresh()->grand_total)->toBe(2_000_000);
 
     $history = MaterialPriceHistory::query()->sole();
     expect($history)->old_price->toBe(10_000)->new_price->toBe(15_000)->changed_by->toBe($this->ppic->id);
