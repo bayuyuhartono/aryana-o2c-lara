@@ -23,6 +23,8 @@
         table.items thead { display: table-header-group; }
         table.items tr { page-break-inside: avoid; }
         .num { text-align: right; white-space: nowrap; }
+        /* Document numbers (INV-ACM/2026/12/001) must never break at the hyphen or slash. */
+        .nowrap { white-space: nowrap; }
         table.totals { width: 62%; margin-left: 38%; margin-top: 4mm; }
         table.totals td { padding: 1mm 0; }
         table.totals tr.strong td { font-weight: bold; border-top: 1px solid #0f172a; }

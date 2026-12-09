@@ -186,3 +186,14 @@ test('.env.example documents the dummy letterhead and the logo path', function (
         ->toContain('COMPANY_LOGO_PATH=resources/images/company-logo.png')
         ->and(file_exists(base_path('resources/images/company-logo.png')))->toBeTrue();
 });
+
+test('document numbers in the A4 meta block never wrap, while long names and addresses still can', function () {
+    $this->invoice->forceFill(['customer_snapshot' => [...$this->invoice->customer_snapshot, 'company_name' => str_repeat('PT Nama Perusahaan Sangat Panjang ', 4)]])->save();
+    $html = view('invoice.print-a4', ['doc' => app(BuildInvoicePrintData::class)->handle($this->invoice->fresh())])->render();
+
+    expect($html)->toContain('<td class="nowrap">INV-ACM/2026/12/001</td>')
+        ->toContain('<td class="nowrap">'.$this->s['order']->number.'</td>')
+        ->toContain('<span class="nowrap">'.$this->s['sj1']->number.'</span>')
+        ->toContain('.nowrap { white-space: nowrap; }')
+        ->and(preg_match('/<td class="nowrap">[^<]*Sangat Panjang/', $html))->toBe(0);
+});
