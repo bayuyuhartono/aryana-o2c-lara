@@ -73,4 +73,9 @@ class ReceivablesAgingReport extends AbstractQueryReport
     {
         return $this->source->present($row);
     }
+
+    public function exportFileName(ReportCriteria $criteria): string
+    {
+        return $this->key().'_'.$criteria->asOfDate->toDateString();
+    }
 }

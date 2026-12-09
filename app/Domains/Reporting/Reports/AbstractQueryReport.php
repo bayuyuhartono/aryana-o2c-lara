@@ -41,6 +41,11 @@ abstract class AbstractQueryReport implements Report
         return [];
     }
 
+    public function exportFileName(ReportCriteria $criteria): string
+    {
+        return $this->key().'_'.$criteria->range->from->toDateString().'_'.$criteria->range->to->toDateString();
+    }
+
     public function note(): ?string
     {
         return null;
