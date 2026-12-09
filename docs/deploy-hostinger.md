@@ -21,13 +21,38 @@ Ganti nilai di dalam `< >` dengan nilai asli. Semua perintah dijalankan di folde
 
 ## B. Deploy pertama
 
-1. **Ambil kode** (SSH, di luar folder proyek):
+1. **Ambil kode** (SSH, di luar folder proyek). Untuk repository privat, pakai **deploy key read-only** supaya server hanya bisa membaca repository:
    ```bash
-   git clone <url-repository> <folder-proyek>
+   ssh-keygen -t ed25519 -C "deploy-hostinger" -f ~/.ssh/acm_deploy -N ""
+   cat ~/.ssh/acm_deploy.pub      # salin hasilnya
+   ```
+   Di GitHub: repository → Settings → Deploy keys → Add deploy key, tempel kunci publik tadi, **jangan centang "Allow write access"**. Lalu daftarkan kunci itu di server (`~/.ssh/config`):
+   ```
+   Host github-acm
+       HostName github.com
+       User git
+       IdentityFile ~/.ssh/acm_deploy
+       IdentitiesOnly yes
+   ```
+   Uji dengan `ssh -T git@github-acm` (harus menyapa repository), lalu:
+   ```bash
+   git clone git@github-acm:<organisasi>/<repository>.git <folder-proyek>
    cd <folder-proyek>
    git checkout <tag-atau-branch-rilis>
    ```
-2. **Pasang dependensi PHP tanpa paket dev:**
+   (Kalau repository ada di GitLab/Bitbucket, langkahnya sama: tambahkan kunci publik sebagai *deploy key* read-only di sana.)
+2. **Pastikan binary PHP-nya 8.5 sebelum `composer install`.** CLI lewat SSH bisa berbeda dari versi yang dipilih di hPanel:
+   ```bash
+   php -v
+   ```
+   Kalau yang tampil bukan 8.5.x, cari binary 8.5 dan pakai itu untuk semua perintah `php` dan `composer` di panduan ini:
+   ```bash
+   ls /opt/alt/ | grep php            # biasanya ada php85
+   /opt/alt/php85/usr/bin/php -v      # lokasi umum; sesuaikan dengan hasil ls
+   alias php=/opt/alt/php85/usr/bin/php     # berlaku untuk sesi SSH ini saja
+   ```
+   Untuk composer di sesi yang sama: `php $(which composer) install ...` atau `php composer.phar install ...`. Cron memakai path PHP yang sama (langkah B.11), jadi isi path lengkapnya di cron.
+   Lalu pasang dependensi PHP tanpa paket dev:
    ```bash
    composer install --no-dev --optimize-autoloader
    ```
@@ -106,7 +131,7 @@ Ganti nilai di dalam `< >` dengan nilai asli. Semua perintah dijalankan di folde
     php artisan app:preflight
     ```
     Semua baris harus `OK` dan perintah berakhir dengan "All checks passed." (exit code 0). Perbaiki setiap baris `GAGAL` lalu ulangi.
-13. **Uji login Super Admin.** Buka `https://<domain-anda>`, masuk dengan `SUPER_ADMIN_EMAIL` dan `SUPER_ADMIN_PASSWORD`, lalu **ganti password segera**: aplikasi belum punya layar ganti password sendiri, jadi ubah lewat menu manajemen pengguna (edit akun Super Admin, isi password baru). Setelah itu hapus nilai `SUPER_ADMIN_PASSWORD` dari `.env` atau ganti dengan string acak, lalu `php artisan config:cache` lagi.
+13. **Uji login Super Admin.** Buka `https://<domain-anda>`, masuk dengan `SUPER_ADMIN_EMAIL` dan `SUPER_ADMIN_PASSWORD`, lalu **ganti password segera**: aplikasi belum punya layar ganti password sendiri, jadi ubah lewat menu manajemen pengguna (edit akun Super Admin, isi password baru). Setelah itu **jangan dikosongkan**: preflight produksi gagal kalau `SUPER_ADMIN_PASSWORD` kosong. Ganti nilainya di `.env` dengan string acak yang panjang (misalnya `openssl rand -base64 32`) yang tidak dipakai di mana pun, lalu `php artisan config:cache` lagi. Password sebenarnya sekarang hanya ada di akun Super Admin lewat UI.
 14. **Uji cepat:** buka halaman dashboard dan daftar klien, buat satu quotation uji lalu cetak PDF-nya, kemudian hapus data uji.
 
 ## Membaca hasil preflight
@@ -123,8 +148,8 @@ Ganti nilai di dalam `< >` dengan nilai asli. Semua perintah dijalankan di folde
 | Koneksi database | Periksa `DB_*` di `.env`; host biasanya `localhost`. |
 | Versi server DB (MySQL ≥ 8.0, MariaDB ≥ 10.3) | Hubungi Hostinger atau pilih paket/versi database yang lebih baru. Versi server ikut dicetak di baris itu. |
 | Tidak ada migrasi tertunda | `php artisan migrate --force`. |
-| Tarif pajak dan role sudah di-seed | `php artisan db:seed --force`. |
-| `SUPER_ADMIN_PASSWORD` terisi (produksi) | Isi di `.env`, lalu `db:seed --force`. |
+| Tarif pajak dan role sudah di-seed | Hanya pada instalasi pertama: `php artisan db:seed --force`. Pada produksi yang sudah berjalan, **jangan** menjalankan `db:seed` (menimpa hak akses); periksa apakah migrasi data terakhir sudah jalan (`php artisan migrate --force`) atau hubungi pengembang. |
+| `SUPER_ADMIN_PASSWORD` terisi (produksi) | Isi dengan string acak yang panjang di `.env`, lalu `php artisan config:cache`. Tidak perlu `db:seed`. |
 
 ---
 
@@ -139,11 +164,13 @@ git fetch --tags
 git rev-parse --short HEAD            # catat versi sekarang, untuk rollback
 git checkout <tag-atau-commit-baru>
 composer install --no-dev --optimize-autoloader
-php artisan migrate --force
+php artisan migrate --force           # TANPA db:seed, lihat catatan di bawah
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 php artisan app:preflight
 php artisan up
 ```
+
+**Jangan menjalankan `db:seed` saat update.** `db:seed` hanya dijalankan **sekali, saat instalasi pertama**. `RoleSeeder` memakai `syncPermissions`, jadi menjalankannya lagi menimpa perubahan hak akses yang dibuat admin lewat UI. Kalau sebuah rilis butuh permission baru atau hak bawaan baru untuk sebuah role, hak itu dikirim sebagai **migration data** yang hanya menambah hak tersebut dan ikut jalan lewat `migrate --force` (aturan di `docs/team.md`, bagian "Hak akses setelah go-live").
 
 Kalau frontend berubah: bangun `npm run build` secara lokal lalu `rsync` ulang `public/build/` (langkah B.8) **sebelum** `php artisan up`.
 
@@ -170,7 +197,7 @@ Hanya dipakai kalau SSH tidak bisa dipakai.
 
 1. Di komputer lokal: `composer install --no-dev --optimize-autoloader` dan `npm ci && npm run build`.
 2. Kompres seluruh proyek **termasuk** `vendor/` dan `public/build/`, tanpa `.env`, `.git`, dan `node_modules`; unggah lewat File Manager lalu ekstrak.
-3. Buat `.env` di server (langkah B.3). Perintah artisan tanpa SSH bisa dijalankan lewat hPanel → Advanced → Cron Jobs (jadwalkan sekali, lalu hapus) atau terminal web kalau tersedia: `key:generate --force`, `migrate --force`, `db:seed --force`, `storage:link`, `config:cache`, `route:cache`, `view:cache`, `app:preflight`.
+3. Buat `.env` di server (langkah B.3). Perintah artisan tanpa SSH bisa dijalankan lewat hPanel → Advanced → Cron Jobs (jadwalkan sekali, lalu hapus) atau terminal web kalau tersedia: `key:generate --force`, `migrate --force`, `db:seed --force` (instalasi pertama saja), `storage:link`, `config:cache`, `route:cache`, `view:cache`, `app:preflight`.
 4. Lanjutkan dari langkah B.10 sampai B.14.
 
 ## Catatan teknis

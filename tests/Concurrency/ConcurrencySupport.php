@@ -82,7 +82,8 @@ function runConcurrently(array $jobs): array
     expect(count($jobs))->toBeLessThanOrEqual(CONCURRENCY_MAX_PROCESSES);
 
     $connection = config('database.default');
-    $startAt = microtime(true) + 4.0;
+    $barrierDir = sys_get_temp_dir().'/acm-concurrency-'.bin2hex(random_bytes(6));
+    mkdir($barrierDir);
     $environment = [
         'APP_ENV' => 'testing',
         'DB_CONNECTION' => $connection,
@@ -98,15 +99,29 @@ function runConcurrently(array $jobs): array
         'BCRYPT_ROUNDS' => '4',
     ];
 
-    $results = Process::pool(function (Pool $pool) use ($jobs, $startAt, $environment): void {
+    $results = Process::pool(function (Pool $pool) use ($jobs, $barrierDir, $environment): void {
         foreach ($jobs as $index => $job) {
             $pool->as((string) $index)
                 ->path(base_path())
                 ->timeout(120)
                 ->env($environment)
-                ->command([PHP_BINARY, 'tests/Concurrency/worker.php', json_encode([...$job, 'start_at' => $startAt], JSON_THROW_ON_ERROR)]);
+                ->command([PHP_BINARY, 'tests/Concurrency/worker.php', json_encode([...$job, 'index' => $index, 'barrier_dir' => $barrierDir], JSON_THROW_ON_ERROR)]);
         }
-    })->start()->wait();
+    })->start();
+
+    // Readiness barrier: release the workers only when every one of them has booted, so the time
+    // spent starting PHP never decides who gets the lock first.
+    $deadline = microtime(true) + 60;
+
+    while (count(glob("{$barrierDir}/ready-*")) < count($jobs) && microtime(true) < $deadline && $results->running()->isNotEmpty()) {
+        usleep(10_000);
+    }
+
+    expect(count(glob("{$barrierDir}/ready-*")))->toBe(count($jobs), 'Not every worker became ready.');
+    touch("{$barrierDir}/go");
+    $results = $results->wait();
+    array_map(unlink(...), glob("{$barrierDir}/*"));
+    rmdir($barrierDir);
 
     $decoded = array_map(function (int $index) use ($results): array {
         $process = $results[(string) $index];

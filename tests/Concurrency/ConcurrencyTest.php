@@ -123,6 +123,5 @@ test('C5 a purchase order revision racing a delivery note keeps quantities and s
     expect(concurrencySuccessCount($outcomes))->toBe(1)
         ->and($item->delivered_quantity)->toBeLessThanOrEqual($item->quantity)
         ->and($order->status)->toBe(PurchaseOrderStatus::Issued)
-        ->and($outcomes[0]['ok'] ? [$item->delivered_quantity, $item->quantity, $order->revision] : [$item->delivered_quantity, $item->quantity, $order->revision])
-        ->toBeIn([[7, 10, 0], [0, 6, 1]]);
+        ->and([$item->delivered_quantity, $item->quantity, $order->revision])->toBeIn([[7, 10, 0], [0, 6, 1]]);
 });
