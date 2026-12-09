@@ -30,9 +30,13 @@ class TransitionPayment
      */
     public function handle(Payment $payment, PaymentStatus $next, Closure $prepare, User $actor): Payment
     {
-        return DB::transaction(function () use ($payment, $next, $prepare, $actor): Payment {
-            $invoiceId = $payment->invoice_id;
-            $purchaseOrderId = Invoice::query()->whereKey($invoiceId)->value('purchase_order_id');
+        $invoiceId = $payment->invoice_id;
+
+        // Read outside the transaction on purpose: under REPEATABLE READ a plain read inside it would fix the
+        // snapshot before the locks are taken, and the totals read after the locks would miss a concurrent commit.
+        $purchaseOrderId = Invoice::query()->whereKey($invoiceId)->value('purchase_order_id');
+
+        return DB::transaction(function () use ($payment, $next, $prepare, $actor, $invoiceId, $purchaseOrderId): Payment {
             PurchaseOrder::query()->lockForUpdate()->findOrFail($purchaseOrderId);
             $invoice = Invoice::query()->lockForUpdate()->findOrFail($invoiceId);
             $locked = Payment::query()->lockForUpdate()->findOrFail($payment->getKey());
