@@ -23,3 +23,17 @@ Yono, branch `phase-10-integration`, HEAD `cf5ed5f`. **0 blocker / 0 major / 2 m
 
 1. **Minor.** `ReportFilterOptions.php` baris 44, 47, 48 memakai `filterOptions()[$criteria->status] ?? null` dengan nilai `null` sebagai key array. Di PHP 8.5 ini memicu `Deprecated: Using null as an array offset` pada setiap tampilan atau export yang memakai filter status, group_by, metode, atau jenis pajak tanpa nilai. Tidak merusak output, tetapi memenuhi log. Saran: cek `null` dulu sebelum mengakses array.
 2. **Minor.** Nama file export R7 memakai periode bawaan (`receivables-aging_2026-12-01_2026-12-09.xlsx`) padahal R7 tidak memakai periode dan tanggal acuannya 31/12/2026. Menyesatkan. Saran: untuk R7 pakai `as_of` di nama file. Kolom "Dibayar" juga kosong, bukan 0, untuk invoice yang belum dibayar (kosmetik).
+
+# Re-QA Fase 10 (sempit)
+
+Yono, worktree `aryana-o2c-lara-fase10h`, branch `phase-10-followups`, HEAD `90287b4`. **0 blocker / 0 major / 0 minor.** Dua minor ditutup.
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Test follow-up | `ReportFollowupsTest.php` dengan DB `acm_o2c_test_yono`: 6 test lulus, 29 assertion. Full suite tidak dijalankan. |
+| (1) Deprecation null offset | PASS. Test memakai `withoutDeprecationHandling()` dan membuka semua laporan tanpa filter, di layar dan xlsx. |
+| (2) Nama file R7 | PASS. Test: `receivables-aging_2026-05-17.xlsx`. Manual: `receivables-aging_2026-12-31.xlsx`. Laporan periode tetap `{key}_{from}_{to}`. |
+| (3) Dibayar = 0 | PASS. Test membaca xlsx: invoice unpaid `0` (int), partial `100000`; layar menampilkan `Rp 0`. Manual: sel Dibayar `0` numerik. |
+| Efek samping `WithStrictNullComparison` | PASS. Manual R7 dan R8: bucket kosong dan kolom total kini `0` numerik. Nilai `null` (referensi, hari lewat tempo invoice belum jatuh tempo) tetap sel kosong. Satu test lintas laporan (R1) mengunci nol numerik. |
+
+Manual satu percobaan di `acm_o2c_qa_yono`, sudah di-DROP.
