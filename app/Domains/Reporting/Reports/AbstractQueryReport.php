@@ -36,6 +36,11 @@ abstract class AbstractQueryReport implements Report
         return [];
     }
 
+    public function summaries(ReportCriteria $criteria): array
+    {
+        return [];
+    }
+
     public function note(): ?string
     {
         return null;

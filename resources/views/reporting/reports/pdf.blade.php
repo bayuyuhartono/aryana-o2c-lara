@@ -55,5 +55,19 @@
             @endif
         </tbody>
     </table>
+
+    @foreach ($summaries as $summary)
+        <table style="width: 50%;">
+            <thead><tr><th colspan="2">{{ $summary->title }}</th></tr></thead>
+            <tbody>
+                @foreach ($summary->rows as $label => $value)
+                    <tr>
+                        <td>{{ $label }}</td>
+                        <td class="num">{{ ReportValueFormatter::format($summary->type, $value) }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endforeach
 </body>
 </html>

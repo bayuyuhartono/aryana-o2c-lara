@@ -29,6 +29,7 @@ class ReportExportController extends Controller
                 'summary' => $summary,
                 'rows' => $report->rows($criteria),
                 'totals' => $report->totals($criteria),
+                'summaries' => $report->summaries($criteria),
             ])->setPaper('a4', 'landscape')->download($name.'.pdf');
         }
 

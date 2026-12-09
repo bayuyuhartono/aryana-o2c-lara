@@ -5,6 +5,7 @@ namespace App\Domains\Reporting\Reports\Contracts;
 use App\Domains\Reporting\Enums\ReportFilter;
 use App\Domains\Reporting\Enums\ReportGroup;
 use App\Domains\Reporting\Reports\ReportColumn;
+use App\Domains\Reporting\Reports\ReportSummary;
 use App\Domains\Reporting\Support\ReportCriteria;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
@@ -71,6 +72,13 @@ interface Report
      * @return array<string, int|float|null>
      */
     public function totals(ReportCriteria $criteria): array;
+
+    /**
+     * Extra blocks shown under the total row on screen and in both exports; empty for most reports.
+     *
+     * @return list<ReportSummary>
+     */
+    public function summaries(ReportCriteria $criteria): array;
 
     /**
      * Optional explanatory note shown above the table and in exports.
