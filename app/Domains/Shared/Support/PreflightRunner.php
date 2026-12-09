@@ -5,6 +5,7 @@ namespace App\Domains\Shared\Support;
 use App\Domains\Access\Enums\DefaultRole;
 use App\Domains\Shared\Enums\TaxType;
 use App\Domains\Shared\Models\TaxRate;
+use App\Domains\Shared\Print\CompanyProfile;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
@@ -53,6 +54,7 @@ class PreflightRunner
             $this->taxRates(),
             $this->roles(),
             $this->superAdminPassword(),
+            $this->companyLetterhead(),
         ];
     }
 
@@ -177,6 +179,24 @@ class PreflightRunner
         $missing = array_values(array_diff(array_map(fn (DefaultRole $role): string => $role->value, DefaultRole::cases()), $existing));
 
         return new PreflightCheck('Roles are seeded', $missing === [], $missing === [] ? '' : 'missing: '.implode(', ', $missing));
+    }
+
+    /**
+     * The printed letterhead must not carry the built-in dummy company or logo. In production that fails;
+     * elsewhere it is only a note, because development and demos use the dummy data on purpose.
+     */
+    private function companyLetterhead(): PreflightCheck
+    {
+        $dummy = CompanyProfile::dummyFields();
+        $name = 'Company letterhead is not dummy data';
+
+        if ($dummy === []) {
+            return new PreflightCheck($name, true);
+        }
+
+        $detail = 'dummy data: '.implode(', ', $dummy);
+
+        return app()->isProduction() ? new PreflightCheck($name, false, $detail) : new PreflightCheck($name, true, $detail.'; replace before go-live');
     }
 
     private function superAdminPassword(): PreflightCheck
