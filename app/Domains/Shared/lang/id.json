@@ -19,5 +19,14 @@
     "No.": "No.",
     "Print dot matrix": "Cetak Dot Matrix",
     "Print PDF (A4)": "Cetak PDF (A4)",
-    "Qty": "Jumlah"
+    "Qty": "Jumlah",
+    "Back to home": "Kembali ke beranda",
+    "Access denied": "Akses ditolak",
+    "You do not have permission to open this page.": "Anda tidak punya hak untuk membuka halaman ini.",
+    "Page not found": "Halaman tidak ditemukan",
+    "The page you are looking for does not exist or has been moved.": "Halaman yang Anda cari tidak ada atau sudah dipindahkan.",
+    "Session expired": "Sesi berakhir",
+    "Your session has expired. Reload the page and try again.": "Sesi Anda telah berakhir. Muat ulang halaman lalu coba lagi.",
+    "Something went wrong": "Terjadi kesalahan",
+    "An error occurred on our side. Please try again later or contact the administrator.": "Terjadi kesalahan di sisi kami. Coba lagi nanti atau hubungi administrator."
 }

@@ -108,4 +108,4 @@ Fase 3–7 dikerjakan **1 developer** (full-stack per dokumen). Fase 8–10 dike
 | 8 Cetak | PASS | QA #1: 1 major (urutan pelunasan kwitansi) + 2 minor; QA #2: 1 minor (kwitansi historis); QA ulang PASS. Branch phase-8-printing di-merge. |
 | 9 Dashboard | PASS | QA #1: 2 minor (intended redirect login, test lemah); QA #2: 1 minor (test batas K2); QA ulang PASS. Branch phase-9-dashboard di-merge. |
 | 10 Laporan & Export | PASS | QA (Yono): 0 blocker/0 major/2 minor (deprecation null offset di filter, nama file export R7). Minor diperbaiki (plus bug angka 0 hilang di semua export xlsx), re-QA PASS. 9 laporan R1–R9, export xlsx/pdf, finance report.print. |
-| 11 Hardening & Rilis | Dikerjakan | handoko: audit, void, keamanan produksi (fase11h). sunyotok: konkurensi MySQL, preflight, panduan deploy (fase11s). Kontrak: docs/qa/fase-11-kontrak.md. |
+| 11 Hardening & Rilis | PASS | QA (Yono): 0 blocker/0 major/4 minor (panduan deploy, test audit revisi PO); diperbaiki, re-QA PASS. Matriks audit dan void, 2 race condition nyata diperbaiki (deadlock penomoran, overpayment saat verify), test konkurensi C1–C5 (grup terpisah), app:preflight, docs/deploy-hostinger.md. |

@@ -21,6 +21,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity;
 
+require_once __DIR__.'/../Audit/AuditAssertions.php';
+
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
@@ -321,3 +323,18 @@ test('a revision recalculates the delivery status', function (int $delivered, in
     'fully delivered, a line added' => [10, 10, true, DeliveryStatus::FullyDelivered, DeliveryStatus::PartiallyDelivered],
     'not delivered stays so' => [0, 20, false, DeliveryStatus::NotDelivered, DeliveryStatus::NotDelivered],
 ]);
+
+test('H1 issuing a delivery note is audited with old and new status, the number, the user and the time', function () {
+    $note = issuedNote(40);
+
+    expectAuditTrail(auditEntry($note, 'issued'), $this->user, ['status' => 'draft'], ['status' => 'issued', 'number' => 'SJ-ACM/2026/12/001']);
+});
+
+test('H2 voiding a delivery note is audited with the reason, old and new status, the user and the time', function () {
+    $note = issuedNote(40);
+
+    app(VoidDeliveryNote::class)->handle($note, $this->user, 'Wrong goods');
+
+    expectAuditTrail(auditEntry($note, 'voided'), $this->user, ['status' => 'issued'], ['status' => 'voided', 'void_reason' => 'Wrong goods']);
+    expect(auditEntry($note, 'voided')->attribute_changes['attributes'])->toHaveKeys(['voided_at', 'voided_by']);
+});
