@@ -26,6 +26,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity;
 
+require_once __DIR__.'/../Audit/AuditAssertions.php';
+
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
@@ -311,4 +313,22 @@ test('duplicating fails when a product is no longer active', function () {
 
     expect(errorsFrom(fn () => app(DuplicateQuotation::class)->handle($source, $this->actor)))->toHaveKey('items.0.product_id')
         ->and(Quotation::query()->count())->toBe(1);
+});
+
+test('H1 sending a quotation is audited with old and new status, the number, the user and the time', function () {
+    $quotation = sentQuotation();
+
+    expectAuditTrail(auditEntry($quotation, 'sent'), $this->actor, ['status' => 'draft'], ['status' => 'sent', 'number' => 'QT-ACM/2026/12/001']);
+});
+
+test('H1 rejecting a quotation is audited with old and new status, the user and the time', function () {
+    $quotation = app(RejectQuotation::class)->handle(sentQuotation(), $this->actor, 'Too expensive');
+
+    expectAuditTrail(auditEntry($quotation, 'rejected'), $this->actor, ['status' => 'sent'], ['status' => 'rejected']);
+});
+
+test('H2 voiding a quotation is audited with the reason, old and new status, the user and the time', function () {
+    $quotation = app(VoidQuotation::class)->handle(sentQuotation(), $this->actor, 'Wrong price');
+
+    expectAuditTrail(auditEntry($quotation, 'voided'), $this->actor, ['status' => 'sent'], ['status' => 'voided', 'void_reason' => 'Wrong price']);
 });

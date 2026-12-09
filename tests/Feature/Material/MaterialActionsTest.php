@@ -15,6 +15,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity;
 
+require_once __DIR__.'/../Audit/AuditAssertions.php';
+
 uses(RefreshDatabase::class);
 
 function createMaterialThroughAction(int $price = 85000, ?User $actor = null): Material
@@ -143,4 +145,18 @@ test('unit labels are translated', function () {
 
     expect(MaterialUnit::Bar->label())->toBe('Batang')
         ->and(PriceChangeSource::Initial->label())->toBe('Harga awal');
+});
+
+test('H1 a manual price change is audited with old and new price, the user and the time, and keeps a history row', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    $material = createMaterialThroughAction(85000, $user);
+
+    app(UpdateMaterialPrice::class)->handle($material, 90000, PriceChangeSource::Manual, null, $user);
+
+    expectAuditTrail(auditEntry($material, 'updated'), $user, ['latest_price' => 85000], ['latest_price' => 90000]);
+
+    $history = MaterialPriceHistory::query()->latest('id')->firstOrFail();
+    expect($history)->old_price->toBe(85000)->new_price->toBe(90000)->changed_by->toBe($user->id)->source->toBe(PriceChangeSource::Manual)
+        ->and($history->changed_at)->not->toBeNull();
 });

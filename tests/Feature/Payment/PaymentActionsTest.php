@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Event;
 use Spatie\Activitylog\Models\Activity;
 
 require_once __DIR__.'/PaymentFixtures.php';
+require_once __DIR__.'/../Audit/AuditAssertions.php';
 
 uses(RefreshDatabase::class);
 
@@ -304,4 +305,42 @@ test('the invoice listener is idempotent', function () {
 
     expect($this->s['inv1']->fresh())->paid_amount->toBe(400_000)->status->toBe(InvoiceDocumentStatus::PartiallyPaid)
         ->and(Activity::query()->forSubject($this->s['inv1'])->forEvent('partially_paid')->count())->toBe(1);
+});
+
+test('H1 verifying a payment is audited with old and new status, the receipt number, the user and the time', function () {
+    $payment = verifiedPayment($this->s, $this->s['inv1'], 400_000);
+
+    expectAuditTrail(auditEntry($payment, 'verified'), $this->s['finance'], ['status' => 'pending'], ['status' => 'verified', 'receipt_number' => 'KW-ACM/2026/12/001']);
+});
+
+test('H1 rejecting a payment is audited with the reason, old and new status, the user and the time', function () {
+    $payment = pendingPayment($this->s, $this->s['inv1'], 100_000);
+
+    app(RejectPayment::class)->handle($payment, $this->s['finance'], 'Not received');
+
+    expectAuditTrail(auditEntry($payment, 'rejected'), $this->s['finance'], ['status' => 'pending'], ['status' => 'rejected']);
+    expect(json_encode(auditEntry($payment, 'rejected')->attribute_changes['attributes']))->toContain('Not received');
+});
+
+test('H2 voiding a payment is audited with the reason, old and new status, the user and the time', function () {
+    $payment = verifiedPayment($this->s, $this->s['inv1'], 400_000);
+
+    app(VoidPayment::class)->handle($payment, $this->s['finance'], 'Wrong');
+
+    expectAuditTrail(auditEntry($payment, 'voided'), $this->s['finance'], ['status' => 'verified'], ['status' => 'voided', 'void_reason' => 'Wrong']);
+});
+
+test('H1 a payment status change moves the invoice and the order with their own audit entries (old and new values, user)', function () {
+    $this->actingAs($this->s['finance']);
+    $payment = verifiedPayment($this->s, $this->s['inv1'], 1_110_000);
+
+    expectAuditTrail(auditEntry($this->s['inv1'], 'closed'), $this->s['finance'], ['status' => 'issued'], ['status' => 'closed']);
+
+    verifiedPayment($this->s, $this->s['inv2'], 1_110_000);
+    expectAuditTrail(auditEntry($this->s['order'], 'closed'), $this->s['finance'], ['status' => 'issued'], ['status' => 'closed']);
+
+    app(VoidPayment::class)->handle($payment, $this->s['finance'], 'Bounced');
+
+    expectAuditTrail(auditEntry($this->s['inv1'], 'issued'), $this->s['finance'], ['status' => 'closed'], ['status' => 'issued']);
+    expectAuditTrail(auditEntry($this->s['order'], 'reopened'), $this->s['finance'], ['status' => 'closed'], ['status' => 'issued']);
 });

@@ -25,8 +25,11 @@ use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\TaxRateSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity;
+
+require_once __DIR__.'/../Audit/AuditAssertions.php';
 
 uses(RefreshDatabase::class);
 
@@ -502,4 +505,62 @@ test('issue and void are written to the audit log', function () {
     $events = Activity::query()->inLog('audit')->forSubject($order)->whereIn('event', ['issued', 'voided'])->oldest('id')->pluck('event');
 
     expect($events->all())->toBe(['issued', 'voided']);
+});
+
+test('H1 issuing with a master-data sync records the price change and the BOM update with old and new values and the user', function () {
+    $this->actingAs($this->ppic);
+    $order = draftOrder(['items' => [orderLine(['sync_bom_to_master' => true, 'materials' => bomRows('3', 12_000)])]], $this->ppic);
+
+    app(IssuePurchaseOrder::class)->handle($order, $this->ppic);
+
+    $history = MaterialPriceHistory::query()->sole();
+    expect($history)->old_price->toBe(10_000)->new_price->toBe(12_000)->changed_by->toBe($this->ppic->id)
+        ->and($history->changed_at)->not->toBeNull();
+
+    expectAuditTrail(auditEntry($this->pipe, 'updated'), $this->ppic, ['latest_price' => 10_000], ['latest_price' => 12_000]);
+
+    $bom = auditEntry($this->product, 'bom_updated');
+    expect($bom->causer->is($this->ppic))->toBeTrue()
+        ->and($bom->created_at)->not->toBeNull()
+        ->and(json_encode($bom->attribute_changes['old']['bom']))->toContain('"2.0000"')
+        ->and(json_encode($bom->attribute_changes['attributes']['bom']))->toContain('"3.0000"');
+});
+
+test('H1 a revision records old and new content, the reason and the user, and syncs prices with history', function () {
+    $this->actingAs($this->ppic);
+    $order = issuedOrder();
+
+    revise($order, revisionData($order, ['quantity' => 20, 'materials' => bomRows('2', 15_000), 'sync_bom_to_master' => true]), $this->ppic);
+
+    $entry = auditEntry($order, 'revised');
+    expect($entry->causer->is($this->ppic))->toBeTrue()
+        ->and($entry->created_at)->not->toBeNull()
+        ->and($entry->attribute_changes['attributes']['reason'])->toBe('Customer request')
+        ->and($entry->attribute_changes['old'])->not->toBe(Arr::except($entry->attribute_changes['attributes'], ['reason']));
+
+    $history = MaterialPriceHistory::query()->sole();
+    expect($history)->old_price->toBe(10_000)->new_price->toBe(15_000)->changed_by->toBe($this->ppic->id);
+    expectAuditTrail(auditEntry($this->pipe, 'updated'), $this->ppic, ['latest_price' => 10_000], ['latest_price' => 15_000]);
+});
+
+test('H2 voiding a purchase order is audited with the reason, the old and new status, the user and the time', function () {
+    $order = issuedOrder();
+
+    app(VoidPurchaseOrder::class)->handle($order, $this->sales, 'Cancelled');
+
+    expectAuditTrail(auditEntry($order, 'voided'), $this->sales, ['status' => 'issued'], ['status' => 'voided', 'void_reason' => 'Cancelled']);
+    expect(auditEntry($order, 'voided')->attribute_changes['attributes'])->toHaveKey('voided_at');
+});
+
+test('H2 voiding a purchase order requires a reason and leaves the order issued without one', function (string $reason) {
+    $order = issuedOrder();
+
+    expect(errorKeys(fn () => app(VoidPurchaseOrder::class)->handle($order, $this->sales, $reason)))->toBe(['void_reason'])
+        ->and($order->fresh()->status)->toBe(PurchaseOrderStatus::Issued);
+})->with(['empty' => '', 'blank' => '   ']);
+
+test('H1 issuing a purchase order is audited with old and new status, the number, the user and the time', function () {
+    $order = issuedOrder();
+
+    expectAuditTrail(auditEntry($order, 'issued'), $this->sales, ['status' => 'draft'], ['status' => 'issued', 'number' => 'PO-ACM/2026/12/001']);
 });
