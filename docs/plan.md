@@ -86,6 +86,7 @@ Fase 3–7 dikerjakan **1 developer** (full-stack per dokumen). Fase 8–10 dike
 ### Fase 10 — Laporan & Export
 - 10 laporan §5.4 dengan filter tanggal, YoY, klien, tipe trolley, status; export Excel dan PDF.
 - Index tanggal/status/FK sudah ada sejak migration; query diuji juga di MySQL.
+- **Bawaan dari kalibrasi Jarwo (minor, kerjakan di awal fase):** void invoice yang masih punya pembayaran Pending lolos, sehingga pembayaran Pending menjadi yatim (detail di `docs/qa/kalibrasi-jarwo-hasil.md`). Aturan: void invoice ditolak kalau ada pembayaran Pending (kolom `pending_payment_count` milik Invoice diisi lewat event dari Payment, mengikuti pola Fase 7). Verify dan edit pembayaran juga ditolak kalau invoicenya bukan Issued/PartiallyPaid.
 
 ### Fase 11 — Hardening & Rilis
 - Cek cakupan audit log (§6) dan aturan void di semua dokumen.

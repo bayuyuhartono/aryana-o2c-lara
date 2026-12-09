@@ -10,6 +10,7 @@ Ditetapkan oleh Narto, 2026-12-09.
 | **Sunyotok** | t13 | Claude | Developer, condong ke backend: domain logic, model, migration, action, event, dan seeder. |
 | **Handoko** | t10 | Claude | Developer, condong ke web: controller, request, policy, middleware, Blade, UI, dan route. |
 | **Wardoyo** | t11 | Codex | QA. Memeriksa hasil tiap fase terhadap PRD, keputusan, kontrak, dan skill. Tidak mengubah kode. |
+| **Jarwo** | t14 | Antigravity | QA, mengambil alih pekerjaan Wardoyo (handover 2026-12-09, lihat `docs/qa/handover-qa.md`). Aturannya sama: tidak mengubah kode. DB test: `acm_o2c_test_jarwo`. |
 
 Pembagian backend/web hanya titik awal. Pembagian sebenarnya ditetapkan Narto per fase berdasarkan kepemilikan file.
 
