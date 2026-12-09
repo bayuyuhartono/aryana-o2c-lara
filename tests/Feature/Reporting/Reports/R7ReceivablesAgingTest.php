@@ -4,7 +4,6 @@ use App\Domains\Customer\Models\Customer;
 use App\Domains\Invoice\Models\Invoice;
 use App\Domains\PurchaseOrder\Models\PurchaseOrder;
 use App\Domains\Reporting\Reports\R7\ReceivablesAgingQuery;
-use App\Domains\Reporting\Support\DateRange;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -109,17 +108,13 @@ test('R7 follows the as-of date', function () {
     expect($row)->toMatchArray(['not_due' => 0, 'days_31_60' => 400_000, 'days_overdue' => 31]);
 });
 
-test('R7 filters by customer and by the invoice date period (inclusive)', function () {
-    $a = r7Invoice($this->customerA, 'issued', 5, invoiceDate: '2026-11-01');
+test('R7 filters by customer only, whatever the invoice date', function () {
+    $a = r7Invoice($this->customerA, 'issued', 5, invoiceDate: '2020-01-01');
     $b = r7Invoice($this->customerB, 'issued', 5, invoiceDate: '2026-11-30');
 
-    expect(array_keys(r7Rows($this->query, asOf: $this->asOf, customerId: $this->customerB->id)))->toBe([$b->number]);
-
-    $period = fn (string $from, string $to) => new DateRange(CarbonImmutable::parse($from), CarbonImmutable::parse($to));
-    expect(array_keys(r7Rows($this->query, asOf: $this->asOf, period: $period('2026-11-01', '2026-11-01'))))->toBe([$a->number])
-        ->and(array_keys(r7Rows($this->query, asOf: $this->asOf, period: $period('2026-11-30', '2026-11-30'))))->toBe([$b->number])
-        ->and(r7Rows($this->query, asOf: $this->asOf, period: $period('2026-11-02', '2026-11-29')))->toBe([])
-        ->and($this->query->totals($this->asOf, period: $period('2026-11-01', '2026-11-30'))['invoices'])->toBe(2);
+    expect(array_keys(r7Rows($this->query, asOf: $this->asOf)))->toEqualCanonicalizing([$a->number, $b->number])
+        ->and(array_keys(r7Rows($this->query, asOf: $this->asOf, customerId: $this->customerB->id)))->toBe([$b->number])
+        ->and($this->query->totals($this->asOf, customerId: $this->customerA->id)['invoices'])->toBe(1);
 });
 
 test('R7 reads the rows and the totals with a fixed number of queries', function () {

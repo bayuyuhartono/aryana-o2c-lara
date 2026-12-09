@@ -4,7 +4,6 @@ namespace App\Domains\Reporting\Reports\R7;
 
 use App\Domains\Invoice\Enums\InvoiceDocumentStatus;
 use App\Domains\Invoice\Models\Invoice;
-use App\Domains\Reporting\Support\DateRange;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -28,11 +27,11 @@ final class ReceivablesAgingQuery
     /**
      * @return QueryBuilder rows with: as_of, invoice_id, invoice_number, invoice_date, due_date, customer_name, amount_due, paid_amount, remaining, not_due, days_1_30, days_31_60, over_60
      */
-    public function query(?CarbonImmutable $asOf = null, ?int $customerId = null, ?DateRange $period = null): QueryBuilder
+    public function query(?CarbonImmutable $asOf = null, ?int $customerId = null): QueryBuilder
     {
         $asOf ??= CarbonImmutable::today();
 
-        return $this->base($customerId, $period)
+        return $this->base($customerId)
             ->select([
                 'invoices.id as invoice_id',
                 'invoices.number as invoice_number',
@@ -58,10 +57,10 @@ final class ReceivablesAgingQuery
      *
      * @return array{invoices: int, remaining: int, not_due: int, days_1_30: int, days_31_60: int, over_60: int}
      */
-    public function totals(?CarbonImmutable $asOf = null, ?int $customerId = null, ?DateRange $period = null): array
+    public function totals(?CarbonImmutable $asOf = null, ?int $customerId = null): array
     {
         $asOf ??= CarbonImmutable::today();
-        $query = $this->base($customerId, $period)->selectRaw('COUNT(*) as invoices')->selectRaw('SUM('.$this->remaining().') as remaining');
+        $query = $this->base($customerId)->selectRaw('COUNT(*) as invoices')->selectRaw('SUM('.$this->remaining().') as remaining');
 
         foreach (self::BUCKETS as $bucket) {
             $query->selectRaw('SUM('.$this->bucketSql($bucket, withAlias: false).') as '.$bucket, $this->bindings($bucket, $asOf));
@@ -102,14 +101,13 @@ final class ReceivablesAgingQuery
     /**
      * @return Builder<Invoice>
      */
-    private function base(?int $customerId, ?DateRange $period): Builder
+    private function base(?int $customerId): Builder
     {
         return Invoice::query()
             ->join('customers as c', 'c.id', '=', 'invoices.customer_id')
             ->whereIn('invoices.status', [InvoiceDocumentStatus::Issued->value, InvoiceDocumentStatus::PartiallyPaid->value])
             ->whereColumn('invoices.amount_due', '>', 'invoices.paid_amount')
-            ->when($customerId !== null, fn (Builder $query) => $query->where('invoices.customer_id', $customerId))
-            ->when($period !== null, fn (Builder $query) => $query->whereBetween('invoices.document_date', $period->bounds()));
+            ->when($customerId !== null, fn (Builder $query) => $query->where('invoices.customer_id', $customerId));
     }
 
     private function remaining(): string
