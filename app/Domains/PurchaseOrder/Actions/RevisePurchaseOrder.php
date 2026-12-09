@@ -29,6 +29,7 @@ class RevisePurchaseOrder
         private WritePurchaseOrderItems $writeItems,
         private CalculatePurchaseOrderTotals $calculateTotals,
         private SyncPurchaseOrderToMasterData $syncToMasterData,
+        private ResolveDeliveryStatus $resolveDeliveryStatus,
     ) {}
 
     /**
@@ -62,6 +63,7 @@ class RevisePurchaseOrder
             $this->calculateTotals->handle($locked)->save();
             // Read back so both sides are normalised by the same casts.
             $after = $this->content($locked->refresh());
+            $previousDeliveryStatus = $locked->delivery_status;
 
             if ($before === $after) {
                 throw ValidationException::withMessages(['items' => __('Nothing was changed, so no revision was created.')]);
@@ -75,6 +77,15 @@ class RevisePurchaseOrder
                 'revised_at' => now(),
             ]);
             $locked->forceFill(['revision' => $locked->revision + 1])->saveQuietly();
+
+            // Quantities or lines may have changed, so what was delivered may now be more or less than ordered.
+            $deliveryStatus = $this->resolveDeliveryStatus->handle($locked);
+
+            if ($deliveryStatus !== $previousDeliveryStatus) {
+                $locked->forceFill(['delivery_status' => $deliveryStatus])->saveQuietly();
+                $before['delivery_status'] = $previousDeliveryStatus->value;
+                $after['delivery_status'] = $deliveryStatus->value;
+            }
 
             $this->syncToMasterData->handle($locked, $actor);
 

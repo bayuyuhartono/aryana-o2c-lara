@@ -9,7 +9,6 @@
     "Create PO": "Buat PO",
     "Customer PO number": "Nomor PO klien",
     "Data updated": "Data diubah",
-    "Delivered: :delivered · Invoiced: :invoiced": "Terkirim: :delivered · Ditagih: :invoiced",
     "Delivery status": "Status kirim",
     "Discount and taxes are locked because the order has been invoiced.": "Diskon dan pajak terkunci karena PO sudah ditagih.",
     "Edit purchase order draft": "Edit draft PO",
@@ -56,5 +55,8 @@
     "The product BOM template changed since this order was prepared. Reload the BOM from the template or untick the sync box.": "Template BOM produk sudah berubah sejak PO ini dibuat. Muat ulang BOM dari template atau hilangkan centang sinkron.",
     "Reload BOM from template": "Muat ulang BOM dari template",
     "Master data sync will not run because you do not have the permission.": "Sinkronisasi master tidak dijalankan karena Anda tidak punya hak.",
-    "It gets a number; later changes need a revision.": "PO akan diberi nomor; perubahan setelahnya lewat revisi."
+    "It gets a number; later changes need a revision.": "PO akan diberi nomor; perubahan setelahnya lewat revisi.",
+    "Delivered: :delivered · Remaining: :remaining · Invoiced: :invoiced": "Terkirim: :delivered · Sisa: :remaining · Ditagih: :invoiced",
+    "Create delivery note": "Buat Surat Jalan",
+    "View delivery notes": "Lihat Surat Jalan"
 }

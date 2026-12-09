@@ -133,3 +133,7 @@ InvoiceClosed/Reopened → (PurchaseOrder) RefreshPurchaseOrderClosing
 6. Event dan listener: status turunan benar setelah issue, void, dan issue ulang.
 7. Otorisasi per role lewat HTTP, termasuk request yang dimanipulasi.
 8. Audit log tercatat untuk issue, void, dan perubahan status.
+
+## MySQL: nama index
+
+MySQL menolak nama index atau unique **lebih dari 64 karakter**; SQLite tidak. Index komposit di tabel bernama panjang wajib diberi nama eksplisit, misalnya `$table->unique(['delivery_note_id', 'purchase_order_item_id'], 'dn_item_unique')`. Test selalu dijalankan di MySQL.

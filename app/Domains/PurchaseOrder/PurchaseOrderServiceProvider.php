@@ -2,8 +2,11 @@
 
 namespace App\Domains\PurchaseOrder;
 
+use App\Domains\Delivery\Events\DeliveredQuantitiesChanged;
+use App\Domains\PurchaseOrder\Listeners\RefreshPurchaseOrderDelivery;
 use App\Domains\PurchaseOrder\Models\PurchaseOrder;
 use App\Domains\PurchaseOrder\Policies\PurchaseOrderPolicy;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -13,6 +16,8 @@ class PurchaseOrderServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(PurchaseOrder::class, PurchaseOrderPolicy::class);
+
+        Event::listen(DeliveredQuantitiesChanged::class, RefreshPurchaseOrderDelivery::class);
 
         Route::middleware('web')
             ->group(__DIR__.'/routes.php');

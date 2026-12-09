@@ -27,9 +27,20 @@
                     <x-ui.confirm-modal id="delete-order" :action="route('purchase-orders.destroy', $purchaseOrder)" :trigger="__('Delete draft')" />
                 @endcan
             @endif
+            @if ($purchaseOrder->status !== PurchaseOrderStatus::Draft)
+                @can('delivery.read')
+                    <a href="{{ route('delivery-notes.index', ['purchase_order_id' => $purchaseOrder->id]) }}" class="btn btn-ghost btn-sm">{{ __('View delivery notes') }}</a>
+                @endcan
+            @endif
             @if ($isIssued)
                 @can('update', $purchaseOrder)
                     <a href="{{ route('purchase-orders.revise', $purchaseOrder) }}" class="btn btn-primary btn-sm">{{ __('Revise') }}</a>
+                @endcan
+                {{-- Routes owned by the delivery domain. --}}
+                @can('delivery.create')
+                    @if ($purchaseOrder->items->contains(fn ($item): bool => $item->delivered_quantity < $item->quantity))
+                        <a href="{{ route('delivery-notes.create', $purchaseOrder) }}" class="btn btn-sm">{{ __('Create delivery note') }}</a>
+                    @endif
                 @endcan
                 @can('void', $purchaseOrder)
                     @include('quotation._reason-modal', ['id' => 'void-order', 'action' => route('purchase-orders.void', $purchaseOrder), 'title' => __('Void purchase order?'), 'trigger' => __('Void'), 'field' => 'void_reason', 'required' => true])
@@ -87,7 +98,7 @@
                     </div>
                     <div class="text-right">
                         <p>{{ $item->quantity }} × {{ Rupiah::format($item->unit_price) }} = <strong>{{ Rupiah::format($item->line_subtotal) }}</strong></p>
-                        <p class="text-muted">{{ __('Delivered: :delivered · Invoiced: :invoiced', ['delivered' => $item->delivered_quantity, 'invoiced' => $item->invoiced_quantity]) }}</p>
+                        <p class="text-muted">{{ __('Delivered: :delivered · Remaining: :remaining · Invoiced: :invoiced', ['delivered' => $item->delivered_quantity, 'remaining' => max(0, $item->quantity - $item->delivered_quantity), 'invoiced' => $item->invoiced_quantity]) }}</p>
                     </div>
                 </div>
                 <details class="rounded-box border border-base-300">
