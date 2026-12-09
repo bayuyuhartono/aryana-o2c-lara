@@ -3,10 +3,10 @@
 namespace App\Domains\Reporting;
 
 use App\Domains\Reporting\Reports\R1\SalesConversionReport;
+use App\Domains\Reporting\Reports\R2\OutstandingPurchaseOrdersReport;
 use App\Domains\Reporting\Reports\R3\MaterialRequirementReport;
 use App\Domains\Reporting\Reports\R4\PoMarginReport;
 use App\Domains\Reporting\Reports\R5\MaterialPriceHistoryReport;
-use App\Domains\Reporting\Reports\R2\OutstandingPurchaseOrdersReport;
 use App\Domains\Reporting\Reports\R6\UninvoicedDeliveryNotesReport;
 use App\Domains\Reporting\Reports\R7\ReceivablesAgingReport;
 use App\Domains\Reporting\Reports\R8\CashReceiptsReport;
