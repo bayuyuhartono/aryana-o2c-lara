@@ -162,3 +162,19 @@ test('year-over-year percentage over a range containing 29 February is correct e
         ->assertSee('Rp 2.000.000')
         ->assertSee('+50,0%');
 });
+
+test('a user whose only permission is report.read lands on the reports index', function () {
+    $user = roleUser(null);
+    app(SetUserPermissionOverride::class)->handle($user, 'report.read', OverrideEffect::Grant);
+
+    $this->actingAs($user)->get('/')->assertRedirect(route('reports.index'));
+});
+
+test('finance can export reports by default while sales can only read them', function () {
+    $finance = roleUser(DefaultRole::Finance);
+    $sales = roleUser(DefaultRole::Sales);
+
+    expect($finance->can('report.print'))->toBeTrue()
+        ->and($sales->can('report.print'))->toBeFalse()
+        ->and($sales->can('report.read'))->toBeTrue();
+});

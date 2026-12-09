@@ -107,5 +107,5 @@ Fase 3–7 dikerjakan **1 developer** (full-stack per dokumen). Fase 8–10 dike
 | 7 Pembayaran, Closing & Kwitansi | PASS | QA #1: 1 major (invoice Rp0 tidak bisa Closed); diperbaiki, QA ulang PASS. Closing PO/invoice dua arah, KW saat verify, helper Terbilang. |
 | 8 Cetak | PASS | QA #1: 1 major (urutan pelunasan kwitansi) + 2 minor; QA #2: 1 minor (kwitansi historis); QA ulang PASS. Branch phase-8-printing di-merge. |
 | 9 Dashboard | PASS | QA #1: 2 minor (intended redirect login, test lemah); QA #2: 1 minor (test batas K2); QA ulang PASS. Branch phase-9-dashboard di-merge. |
-| 10 Laporan & Export | Belum mulai | |
+| 10 Laporan & Export | PASS | QA (Yono): 0 blocker/0 major/2 minor (deprecation null offset di filter, nama file export R7). Minor diperbaiki sebagai susulan. 9 laporan R1–R9, export xlsx/pdf, finance report.print. |
 | 11 Hardening & Rilis | Belum mulai | |
