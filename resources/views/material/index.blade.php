@@ -5,7 +5,7 @@
         @endcan
     </x-ui.page-header>
 
-    <form method="GET" action="{{ route('materials.index') }}" class="flex flex-wrap gap-2" role="search">
+    <form method="GET" action="{{ route('materials.index') }}" class="filter-bar flex flex-wrap gap-2" role="search">
         <label for="search" class="sr-only">{{ __('Search materials') }}</label>
         <input id="search" type="search" name="search" value="{{ $search }}" placeholder="{{ __('Search by code or name') }}" class="input" />
         <label for="status" class="sr-only">{{ __('Status') }}</label>
@@ -14,7 +14,7 @@
             <option value="active" @selected($status === 'active')>{{ __('Active') }}</option>
             <option value="inactive" @selected($status === 'inactive')>{{ __('Inactive') }}</option>
         </select>
-        <button type="submit" class="btn">{{ __('Search') }}</button>
+        <button type="submit" class="btn btn-primary">{{ __('Search') }}</button>
         @if ($search !== '' || $status !== 'all')
             <a href="{{ route('materials.index') }}" class="btn btn-ghost">{{ __('Reset') }}</a>
         @endif

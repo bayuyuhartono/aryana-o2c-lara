@@ -5,7 +5,7 @@
         @endcan
     </x-ui.page-header>
 
-    <form method="GET" action="{{ route('quotations.index') }}" class="flex flex-wrap items-end gap-2" role="search">
+    <form method="GET" action="{{ route('quotations.index') }}" class="filter-bar flex flex-wrap items-end gap-2" role="search">
         <input type="search" name="search" value="{{ $filters['search'] }}" placeholder="{{ __('Search by number') }}" aria-label="{{ __('Search by number') }}" class="input w-52" />
         <select name="status" class="select w-auto" aria-label="{{ __('Status') }}">
             <option value="">{{ __('All') }}</option>
@@ -21,7 +21,7 @@
         </select>
         <input type="date" name="date_from" value="{{ $filters['date_from'] }}" class="input w-auto" aria-label="{{ __('From date') }}" />
         <input type="date" name="date_to" value="{{ $filters['date_to'] }}" class="input w-auto" aria-label="{{ __('To date') }}" />
-        <button type="submit" class="btn">{{ __('Search') }}</button>
+        <button type="submit" class="btn btn-primary">{{ __('Search') }}</button>
         @if (array_filter($filters) !== [])
             <a href="{{ route('quotations.index') }}" class="btn btn-ghost">{{ __('Reset') }}</a>
         @endif

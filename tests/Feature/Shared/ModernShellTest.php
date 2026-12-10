@@ -111,3 +111,17 @@ test('a failed or throttled login shows a clear error alert', function () {
     $this->from(route('login'))->followingRedirects()->post(route('login.store'), ['email' => 'nobody@example.test', 'password' => 'wrong'])
         ->assertSee('role="alert"', false)->assertSee('data-login-alert', false);
 });
+
+test('the collapsed sidebar has a small initials mark next to the wide logo, and the name may wrap to two lines', function () {
+    $this->actingAs(shellUser(DefaultRole::Management))->get(route('dashboard'))->assertOk()
+        ->assertSee('data-company-logo', false)
+        ->assertSee('sb-initials hidden', false)
+        ->assertSee('line-clamp-2', false)
+        ->assertDontSee('truncate font-semibold', false);
+});
+
+test('index page filters use the shared responsive filter bar and a primary search button', function (string $route) {
+    $this->actingAs(shellUser(DefaultRole::Management))->get(route($route))->assertOk()
+        ->assertSee('filter-bar', false)
+        ->assertSee('btn btn-primary">Cari<', false);
+})->with(['quotations.index', 'purchase-orders.index', 'delivery-notes.index', 'invoices.index', 'payments.index', 'materials.index', 'customers.index', 'products.index']);

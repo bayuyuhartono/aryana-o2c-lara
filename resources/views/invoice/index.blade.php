@@ -1,7 +1,7 @@
 <x-layouts.app :title="__('Invoices')">
     <x-ui.page-header :title="__('Invoices')" :subtitle="__('An invoice is made from the detail page of an issued purchase order.')" />
 
-    <form method="GET" action="{{ route('invoices.index') }}" class="flex flex-wrap items-end gap-2" role="search">
+    <form method="GET" action="{{ route('invoices.index') }}" class="filter-bar flex flex-wrap items-end gap-2" role="search">
         @if ($filters['purchase_order_id'] !== '')
             <input type="hidden" name="purchase_order_id" value="{{ $filters['purchase_order_id'] }}" />
         @endif
@@ -25,7 +25,7 @@
         </select>
         <input type="date" name="date_from" value="{{ $filters['date_from'] }}" class="input w-auto" aria-label="{{ __('From date') }}" />
         <input type="date" name="date_to" value="{{ $filters['date_to'] }}" class="input w-auto" aria-label="{{ __('To date') }}" />
-        <button type="submit" class="btn">{{ __('Search') }}</button>
+        <button type="submit" class="btn btn-primary">{{ __('Search') }}</button>
         @if (array_filter($filters) !== [])
             <a href="{{ route('invoices.index') }}" class="btn btn-ghost">{{ __('Reset') }}</a>
         @endif

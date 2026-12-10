@@ -107,6 +107,15 @@
         padding-inline: 0.5rem;
     }
 
+    /* The wide logo does not fit the 80px rail: show the small initials mark instead. */
+    html.sidebar-collapsed .app-sidebar .sb-logo {
+        display: none;
+    }
+
+    html.sidebar-collapsed .app-sidebar .sb-initials {
+        display: flex;
+    }
+
     html.sidebar-collapsed .app-sidebar .sb-toggle-icon {
         transform: rotate(180deg);
     }
@@ -167,4 +176,34 @@
 /* The soft primary badge uses the soft highlight #EFF6FF. */
 .badge-soft.badge-primary {
     background-color: var(--color-highlight);
+}
+
+/*
+ * Filter bar of the index pages. From the sm breakpoint it is the usual wrapping row; below it every control
+ * stacks full width, the two date inputs sit side by side and the submit button fills the row.
+ */
+@media (max-width: 39.999rem) {
+    .filter-bar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: stretch;
+    }
+
+    .filter-bar > * {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    .filter-bar > input[type='date'] {
+        grid-column: auto;
+    }
+
+    .filter-bar :is(.input, .select) {
+        width: 100%;
+    }
+
+    .filter-bar > :is(button, a).btn {
+        width: 100%;
+        min-height: 2.75rem;
+    }
 }
