@@ -7,6 +7,7 @@ use App\Domains\Payment\Models\Payment;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
@@ -125,3 +126,51 @@ test('index page filters use the shared responsive filter bar and a primary sear
         ->assertSee('filter-bar', false)
         ->assertSee('btn btn-primary">Cari<', false);
 })->with(['quotations.index', 'purchase-orders.index', 'delivery-notes.index', 'invoices.index', 'payments.index', 'materials.index', 'customers.index', 'products.index']);
+
+test('the company logo route never serves a file that is not a raster image', function (string $extension) {
+    $path = sys_get_temp_dir().'/logo-test-'.uniqid().'.'.$extension;
+    file_put_contents($path, '<?php echo "SECRET-CONTENT";');
+    config(['company.logo_path' => $path]);
+
+    try {
+        $this->get(route('company.logo'))->assertNotFound()->assertDontSee('SECRET-CONTENT');
+    } finally {
+        unlink($path);
+    }
+})->with(['svg', 'php', 'txt', 'html', 'pdf']);
+
+test('the company logo route still serves every allowed raster type', function (string $extension) {
+    $path = sys_get_temp_dir().'/logo-test-'.uniqid().'.'.$extension;
+    copy(base_path('resources/images/company-logo.png'), $path);
+    config(['company.logo_path' => $path]);
+
+    try {
+        $this->get(route('company.logo'))->assertOk();
+    } finally {
+        unlink($path);
+    }
+})->with(['png', 'jpg', 'jpeg', 'gif', 'webp', 'PNG']);
+
+/**
+ * How many queries rendering a page ran against the payments table.
+ */
+function paymentQueryCount(User $user): int
+{
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    test()->actingAs($user)->get(route('quotations.index'))->assertOk();
+
+    return collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'from `payments`'))->count();
+}
+
+test('the pending badge costs exactly one query on the payments table', function () {
+    Payment::factory()->count(2)->create();
+
+    expect(paymentQueryCount(shellUser(DefaultRole::Finance)))->toBe(1);
+});
+
+test('users who cannot verify payments cause no query on the payments table', function () {
+    Payment::factory()->count(2)->create();
+
+    expect(paymentQueryCount(shellUser(DefaultRole::Sales)))->toBe(0);
+});
