@@ -1,0 +1,113 @@
+<?php
+
+use App\Domains\Access\Actions\SetUserPermissionOverride;
+use App\Domains\Access\Enums\DefaultRole;
+use App\Domains\Access\Enums\OverrideEffect;
+use App\Domains\Payment\Models\Payment;
+use App\Models\User;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    app()->setLocale('id');
+    config(['app.name' => 'ACM O2C']);
+    $this->seed(RoleSeeder::class);
+});
+
+function shellUser(DefaultRole $role, string $name = 'Budi Santoso'): User
+{
+    return User::factory()->create(['name' => $name])->assignRole($role->value);
+}
+
+test('the sidebar header shows the company name and the logo, never the framework name', function () {
+    $response = $this->actingAs(shellUser(DefaultRole::Management))->get(route('dashboard'))->assertOk();
+
+    $response->assertSee('PT Anugerah Cipta Mandiri')->assertSee(route('company.logo'), false)->assertSee('data-company-logo', false)
+        ->assertDontSee('Laravel');
+});
+
+test('without a logo file the sidebar header shows the initials in a primary box', function () {
+    config(['company.logo_path' => '/no/such/logo.png']);
+
+    $this->actingAs(shellUser(DefaultRole::Management))->get(route('dashboard'))->assertOk()
+        ->assertSee('data-company-initials', false)->assertDontSee('data-company-logo', false);
+});
+
+test('the company logo route serves the image and is a 404 without one', function () {
+    $this->get(route('company.logo'))->assertOk()->assertHeader('Content-Type', 'image/png');
+
+    config(['company.logo_path' => '']);
+    $this->get(route('company.logo'))->assertNotFound();
+});
+
+test('every menu item has an icon and the active one is marked', function () {
+    $response = $this->actingAs(shellUser(DefaultRole::Management))->get(route('quotations.index'))->assertOk();
+    $html = $response->getContent();
+
+    expect(preg_match_all('/<a href="[^"]+" title="[^"]+"[^>]*class="[^"]*sb-link[^"]*"[^>]*>\s*<svg/', $html))->toBeGreaterThanOrEqual(10);
+    expect($html)->toMatch('/<a href="'.preg_quote(route('quotations.index'), '/').'" title="Quotation"\s+aria-current="page"\s+class="[^"]*menu-active/');
+    expect($html)->not->toMatch('/<a href="'.preg_quote(route('invoices.index'), '/').'"[^>]*menu-active/');
+});
+
+test('the profile card shows the name, the role and a logout button', function () {
+    $this->actingAs(shellUser(DefaultRole::Finance, 'Siti Rahma'))->get(route('invoices.index'))->assertOk()
+        ->assertSee('data-profile-card', false)->assertSee('Siti Rahma')->assertSee('Finance / Accounting')->assertSee(route('logout'), false);
+});
+
+test('the pending payment badge appears only for users who may verify, with the right count', function () {
+    Payment::factory()->count(3)->create();
+    Payment::factory()->verified()->create();
+    Payment::factory()->rejected()->create();
+
+    $this->actingAs(shellUser(DefaultRole::Finance))->get(route('payments.index'))->assertOk()
+        ->assertSee('data-pending-payments', false)->assertSeeInOrder(['data-pending-payments', '>3<'], false);
+
+    $this->actingAs(shellUser(DefaultRole::Sales))->get(route('payments.index'))->assertOk()
+        ->assertSee('Pembayaran')->assertDontSee('data-pending-payments', false);
+});
+
+test('the pending payment badge disappears without pending payments and when approve is revoked', function () {
+    Payment::factory()->verified()->create();
+    $finance = shellUser(DefaultRole::Finance);
+
+    $this->actingAs($finance)->get(route('payments.index'))->assertDontSee('data-pending-payments', false);
+
+    Payment::factory()->create();
+    $this->get(route('payments.index'))->assertSee('data-pending-payments', false);
+
+    app(SetUserPermissionOverride::class)->handle($finance, 'payment.approve', OverrideEffect::Revoke);
+    $this->get(route('payments.index'))->assertDontSee('data-pending-payments', false);
+});
+
+test('the layout offers the collapse toggle, the mobile drawer and restores the collapsed state before paint', function () {
+    $this->actingAs(shellUser(DefaultRole::Management))->get(route('dashboard'))->assertOk()
+        ->assertSee('data-sidebar-toggle', false)
+        ->assertSee('acm.sidebar', false)
+        ->assertSee('id="app-drawer"', false)
+        ->assertSee('lg:drawer-open', false)
+        ->assertSee('aria-label="Buka menu"', false)
+        ->assertSee('aria-label="Tutup menu"', false);
+});
+
+test('the login page is a split screen with a hidden-on-mobile brand panel, a password toggle and a submit lock', function () {
+    $this->get(route('login'))->assertOk()
+        ->assertSee('data-auth-panel', false)
+        ->assertSee('hidden', false)
+        ->assertSee('lg:grid-cols-2', false)
+        ->assertSee('lg:flex', false)
+        ->assertSee('Quotation sampai pelunasan dalam satu alur')
+        ->assertSee('PT Anugerah Cipta Mandiri')
+        ->assertSee('data-password-toggle="password"', false)
+        ->assertSee('aria-pressed="false"', false)
+        ->assertSee('aria-label="Tampilkan password"', false)
+        ->assertSee('data-submit-lock', false)
+        ->assertSee('data-submit-spinner', false)
+        ->assertDontSee('Laravel');
+});
+
+test('a failed or throttled login shows a clear error alert', function () {
+    $this->from(route('login'))->followingRedirects()->post(route('login.store'), ['email' => 'nobody@example.test', 'password' => 'wrong'])
+        ->assertSee('role="alert"', false)->assertSee('data-login-alert', false);
+});
