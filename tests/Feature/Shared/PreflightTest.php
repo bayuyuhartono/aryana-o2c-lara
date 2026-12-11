@@ -190,7 +190,7 @@ test('the command prints GAGAL for a failed check and exits non-zero', function 
  * Letterhead config with real (non-dummy) data and a logo file that is not the dummy logo; $dummy lists the
  * fields to put back to the built-in dummy value.
  *
- * @param  list<string>  $dummy  any of name, npwp, bank_accounts, logo
+ * @param  list<string>  $dummy  any of address, phone, email, npwp, bank_accounts, logo
  */
 function letterhead(array $dummy = []): void
 {
@@ -198,7 +198,10 @@ function letterhead(array $dummy = []): void
     file_put_contents($logo, 'not the dummy logo '.uniqid());
 
     config([
-        'company.name' => in_array('name', $dummy, true) ? CompanyProfile::DUMMY_NAME : 'PT Klien Nyata',
+        'company.name' => 'PT Klien Nyata',
+        'company.address' => in_array('address', $dummy, true) ? CompanyProfile::DUMMY_ADDRESS : 'Jl. Nyata No. 1, Jakarta',
+        'company.phone' => in_array('phone', $dummy, true) ? CompanyProfile::DUMMY_PHONE : '(021) 555-0000',
+        'company.email' => in_array('email', $dummy, true) ? CompanyProfile::DUMMY_EMAIL : 'info@klien-nyata.co.id',
         'company.npwp' => in_array('npwp', $dummy, true) ? CompanyProfile::DUMMY_NPWP : '99.888.777.6-543.000',
         'company.bank_accounts' => in_array('bank_accounts', $dummy, true) ? CompanyProfile::DUMMY_BANK_ACCOUNTS : 'BCA 111 a.n. PT Klien Nyata',
         'company.logo_path' => in_array('logo', $dummy, true) ? CompanyProfile::DUMMY_LOGO_PATH : $logo,
@@ -207,16 +210,17 @@ function letterhead(array $dummy = []): void
 
 test('the dummy letterhead constants match the shipped defaults and the dummy logo file', function () {
     expect(hash_file('sha256', base_path(CompanyProfile::DUMMY_LOGO_PATH)))->toBe(CompanyProfile::DUMMY_LOGO_SHA256)
-        ->and(config('company.name'))->toBe(env('COMPANY_NAME', CompanyProfile::DUMMY_NAME));
+        ->and(config('company.name'))->toBe(env('COMPANY_NAME', CompanyProfile::NAME))
+        ->and(config('company.address'))->toBe(env('COMPANY_ADDRESS', CompanyProfile::DUMMY_ADDRESS));
 });
 
 test('in production dummy letterhead data fails the preflight and names the fields', function () {
     asProduction();
-    letterhead(['name', 'npwp', 'bank_accounts', 'logo']);
+    letterhead(['address', 'phone', 'email', 'npwp', 'bank_accounts', 'logo']);
 
     $check = preflightCheck('Company letterhead');
 
-    expect($check->passed)->toBeFalse()->and($check->detail)->toBe('dummy data: name, npwp, bank_accounts, logo');
+    expect($check->passed)->toBeFalse()->and($check->detail)->toBe('dummy data: address, phone, email, npwp, bank_accounts, logo');
 });
 
 test('in production each dummy field fails the preflight on its own', function (string $field) {
@@ -226,7 +230,7 @@ test('in production each dummy field fails the preflight on its own', function (
     $check = preflightCheck('Company letterhead');
 
     expect($check->passed)->toBeFalse()->and($check->detail)->toBe("dummy data: {$field}");
-})->with(['name', 'npwp', 'bank_accounts', 'logo']);
+})->with(['address', 'phone', 'email', 'npwp', 'bank_accounts', 'logo']);
 
 test('in production a real letterhead and a real logo pass', function () {
     asProduction();
@@ -256,18 +260,18 @@ test('a missing logo file is not reported as the dummy logo', function () {
 });
 
 test('outside production dummy letterhead data is only a note and the check still passes', function () {
-    letterhead(['name', 'npwp', 'bank_accounts', 'logo']);
+    letterhead(['address', 'phone', 'email', 'npwp', 'bank_accounts', 'logo']);
 
     $check = preflightCheck('Company letterhead');
 
-    expect($check->passed)->toBeTrue()->and($check->detail)->toContain('dummy data: name, npwp, bank_accounts, logo');
+    expect($check->passed)->toBeTrue()->and($check->detail)->toContain('dummy data: address, phone, email, npwp, bank_accounts, logo');
 });
 
 test('the command exits non-zero in production while the letterhead is dummy', function () {
     asProduction();
-    letterhead(['name']);
+    letterhead(['address']);
 
     $this->artisan('app:preflight')
-        ->expectsOutputToContain('GAGAL Company letterhead is not dummy data (dummy data: name)')
+        ->expectsOutputToContain('GAGAL Company letterhead is not dummy data (dummy data: address)')
         ->assertExitCode(1);
 });

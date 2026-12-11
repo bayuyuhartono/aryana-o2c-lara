@@ -182,7 +182,7 @@ test('the A4 page carries the logo image and the dot matrix page never does', fu
 test('.env.example documents the dummy letterhead and the logo path', function () {
     $example = file_get_contents(base_path('.env.example'));
 
-    expect($example)->toContain('COMPANY_NAME="PT Anugerah Cipta Mandiri"')
+    expect($example)->toContain('COMPANY_NAME="PT Aryana Catur Mandiri"')
         ->toContain('COMPANY_LOGO_PATH=resources/images/company-logo.png')
         ->and(file_exists(base_path('resources/images/company-logo.png')))->toBeTrue();
 });

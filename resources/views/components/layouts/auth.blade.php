@@ -11,12 +11,9 @@
 <body class="min-h-screen bg-base-100 text-base-content">
     <div class="grid min-h-screen lg:grid-cols-2">
         {{-- Brand panel: large screens only. --}}
-        <aside class="auth-pattern relative hidden flex-col justify-between overflow-hidden p-12 text-primary-content lg:flex" data-auth-panel>
-            <x-ui.company-mark on-primary class="relative" />
-
-            <div class="relative max-w-md">
-                <h2 class="text-4xl font-bold leading-tight">{{ __('Quotation to payment in one flow') }}</h2>
-                <p class="mt-4 text-primary-content/80">{{ __('Quotation, purchase order, delivery note, invoice and payment, all in one place.') }}</p>
+        <aside class="auth-pattern relative hidden flex-col items-center overflow-hidden p-12 text-primary-content lg:flex" data-auth-panel>
+            <div class="relative flex flex-1 items-center justify-center">
+                <x-ui.company-mark on-primary hero data-auth-hero />
             </div>
 
             <p class="relative text-sm text-primary-content/70">&copy; {{ now()->year }} {{ App\Domains\Shared\Print\CompanyProfile::toArray()['name'] }}</p>
