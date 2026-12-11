@@ -107,16 +107,7 @@ Ganti nilai di dalam `< >` dengan nilai asli. Semua perintah dijalankan di folde
    ```bash
    php artisan storage:link
    ```
-8. **Aset frontend.** Folder `public/build` tidak ada di git, jadi harus dibangun lalu dikirim. Di komputer lokal:
-   ```bash
-   npm ci
-   npm run build
-   ```
-   Lalu kirim isinya ke server (ganti port, user, host, dan folder):
-   ```bash
-   rsync -avz --delete -e "ssh -p <port>" public/build/ <user>@<host>:<folder-proyek>/public/build/
-   ```
-   (`scp -P <port> -r public/build <user>@<host>:<folder-proyek>/public/` juga bisa.) Kalau Node.js tersedia di server, boleh membangun di sana.
+8. **Aset frontend.** Hasil build (`public/build`) ikut di git, jadi sudah ada setelah `git clone`/`git pull`; server tidak perlu Node.js. Setiap ada perubahan CSS, JS, atau class Tailwind di view, pengembang menjalankan `npm run build` di lokal dan meng-commit `public/build` bersama perubahannya. Kalau muncul "Vite manifest not found", berarti `public/build` belum ter-commit atau belum di-pull.
 9. **Cache konfigurasi untuk produksi:**
    ```bash
    php artisan config:cache
@@ -182,7 +173,7 @@ php artisan up
 
 **Jangan menjalankan `db:seed` saat update.** `db:seed` hanya dijalankan **sekali, saat instalasi pertama**. `RoleSeeder` memakai `syncPermissions`, jadi menjalankannya lagi menimpa perubahan hak akses yang dibuat admin lewat UI. Kalau sebuah rilis butuh permission baru atau hak bawaan baru untuk sebuah role, hak itu dikirim sebagai **migration data** yang hanya menambah hak tersebut dan ikut jalan lewat `migrate --force` (aturan di `docs/team.md`, bagian "Hak akses setelah go-live").
 
-Kalau frontend berubah: bangun `npm run build` secara lokal lalu `rsync` ulang `public/build/` (langkah B.8) **sebelum** `php artisan up`.
+`public/build` ikut ter-update lewat `git pull` (langkah B.8), jadi tidak perlu dikirim terpisah.
 
 Setelah `up`, uji login dan satu alur singkat (buka dokumen, cetak PDF).
 
@@ -191,7 +182,7 @@ Setelah `up`, uji login dan satu alur singkat (buka dokumen, cetak PDF).
 1. `php artisan down`.
 2. Kembalikan kode ke versi sebelumnya (hash yang dicatat saat update): `git checkout <hash-lama>`, lalu `composer install --no-dev --optimize-autoloader`.
 3. **Database:** kalau rilis yang gagal punya migrasi, jangan menjalankan `migrate:rollback` secara asal. Pulihkan dari backup yang dibuat sebelum update (impor `backup-....sql`, atau Restore dari hPanel → Backups). Kalau rilis tidak punya migrasi, database tidak perlu disentuh.
-4. Bangun ulang cache (`config:cache`, `route:cache`, `view:cache`), kirim ulang `public/build/` versi lama kalau frontend ikut berubah, jalankan `php artisan app:preflight`, lalu `php artisan up`.
+4. Bangun ulang cache (`config:cache`, `route:cache`, `view:cache`), (`public/build` ikut kembali ke versi lama bersama `git checkout`), jalankan `php artisan app:preflight`, lalu `php artisan up`.
 5. Catat penyebab kegagalan sebelum mencoba rilis lagi.
 
 ## Backup
