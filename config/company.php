@@ -6,7 +6,7 @@
 |--------------------------------------------------------------------------
 |
 | Printed at the top of delivery notes, invoices and receipts. The values come from .env.
-| The company name is the client's real name. The other defaults are DUMMY data (fictional address,
+| The company name and address are the client's real data. The other defaults are DUMMY data (fictional
 | contact, tax number, bank accounts and logo) for development and demos; replace them with the
 | client's real data in .env, and replace the logo file, before go-live.
 |
@@ -22,7 +22,7 @@ use App\Domains\Shared\Print\CompanyProfile;
 
 return [
     'name' => env('COMPANY_NAME', CompanyProfile::NAME),
-    'address' => env('COMPANY_ADDRESS', CompanyProfile::DUMMY_ADDRESS),
+    'address' => env('COMPANY_ADDRESS', CompanyProfile::ADDRESS),
     'phone' => env('COMPANY_PHONE', CompanyProfile::DUMMY_PHONE),
     'email' => env('COMPANY_EMAIL', CompanyProfile::DUMMY_EMAIL),
     'npwp' => env('COMPANY_NPWP', CompanyProfile::DUMMY_NPWP),

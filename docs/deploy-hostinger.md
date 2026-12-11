@@ -80,15 +80,15 @@ Ganti nilai di dalam `< >` dengan nilai asli. Semua perintah dijalankan di folde
    SUPER_ADMIN_EMAIL=<email-super-admin>
    SUPER_ADMIN_PASSWORD=<password-awal-yang-kuat>
 
-   COMPANY_NAME="<nama-perusahaan-klien>"
-   COMPANY_ADDRESS="<alamat-klien>"
+   COMPANY_NAME="PT Aryana Catur Mandiri"
+   COMPANY_ADDRESS="Jl. Taman Ubud Cendana VII No. 16, Lippo Karawaci, Kabupaten Tangerang, Banten"
    COMPANY_PHONE="<telepon-klien>"
    COMPANY_EMAIL="<email-klien>"
    COMPANY_NPWP="<npwp-klien>"
    COMPANY_BANK_ACCOUNTS="<bank rekening a.n. nama>|<bank rekening a.n. nama>"
    COMPANY_LOGO_PATH=resources/images/company-logo.png
    ```
-   **Data perusahaan dan logo wajib diganti dengan data klien sebelum go-live.** Nilai bawaan di `.env.example` dan file `resources/images/company-logo.png` hanyalah data DUMMY (alamat, telepon, email, NPWP, rekening bank, dan logo "ACM"; hanya nama PT Aryana Catur Mandiri yang sudah asli); kalau lupa diganti, kop surat SJ, invoice, dan kwitansi memuat data fiktif. Ganti file logo dengan logo klien (PNG, sekitar 300×120 px), atau arahkan `COMPANY_LOGO_PATH` ke file lain: path relatif dihitung dari folder proyek, path absolut juga boleh. Logo hanya dipakai pada cetak A4 (PDF), tidak pada dot matrix. Favicon (`public/favicon.svg`, `public/favicon.ico`, `public/apple-touch-icon.png`) juga masih memakai simbol dari logo dummy; ganti sekalian kalau klien punya ikon sendiri. Jalankan `php artisan config:cache` lagi setelah mengubah `.env`.
+   **Data perusahaan dan logo wajib diganti dengan data klien sebelum go-live.** Nilai bawaan di `.env.example` dan file `resources/images/company-logo.png` hanyalah data DUMMY (telepon, email, NPWP, rekening bank, dan logo "ACM"; nama PT Aryana Catur Mandiri dan alamatnya sudah asli); kalau lupa diganti, kop surat SJ, invoice, dan kwitansi memuat data fiktif. Ganti file logo dengan logo klien (PNG, sekitar 300×120 px), atau arahkan `COMPANY_LOGO_PATH` ke file lain: path relatif dihitung dari folder proyek, path absolut juga boleh. Logo hanya dipakai pada cetak A4 (PDF), tidak pada dot matrix. Favicon (`public/favicon.svg`, `public/favicon.ico`, `public/apple-touch-icon.png`) juga masih memakai simbol dari logo dummy; ganti sekalian kalau klien punya ikon sendiri. Jalankan `php artisan config:cache` lagi setelah mengubah `.env`.
    `APP_DEBUG` harus `false` dan `APP_URL` harus `https://...`; `SUPER_ADMIN_PASSWORD` wajib diisi di produksi, kalau kosong seeder Super Admin berhenti. Jangan commit `.env`.
 4. **Buat kunci aplikasi** (sekali; jangan diulang setelah ada data, karena mengganti kunci memutus sesi dan data terenkripsi):
    ```bash

@@ -8,17 +8,17 @@ namespace App\Domains\Shared\Print;
 final class CompanyProfile
 {
     /**
-     * The client's company name. Real data, so app:preflight does not treat it as dummy.
+     * The client's company name and registered address. Real data, so app:preflight does not treat them as dummy.
      */
     public const string NAME = 'PT Aryana Catur Mandiri';
 
+    public const string ADDRESS = 'Jl. Taman Ubud Cendana VII No. 16, Lippo Karawaci, Kabupaten Tangerang, Banten';
+
     /**
-     * The built-in DUMMY letterhead details (fictional address, contact, tax number, bank accounts and logo).
+     * The built-in DUMMY letterhead details (fictional contact, tax number, bank accounts and logo).
      * config/company.php uses these as the defaults, and app:preflight compares against them, so the dummy
      * values live in this one place.
      */
-    public const string DUMMY_ADDRESS = 'Jl. Industri Raya No. 17, Kawasan Industri Jababeka, Cikarang, Bekasi 17530';
-
     public const string DUMMY_PHONE = '(021) 8990-1234';
 
     public const string DUMMY_EMAIL = 'info@acm.example';
@@ -51,7 +51,7 @@ final class CompanyProfile
     }
 
     /**
-     * The letterhead fields that still hold the built-in dummy data: any of "address", "phone", "email", "npwp", "bank_accounts", "logo".
+     * The letterhead fields that still hold the built-in dummy data: any of "phone", "email", "npwp", "bank_accounts", "logo".
      *
      * @return list<string>
      */
@@ -60,7 +60,7 @@ final class CompanyProfile
         $profile = self::toArray();
         $dummy = [];
 
-        foreach (['address' => self::DUMMY_ADDRESS, 'phone' => self::DUMMY_PHONE, 'email' => self::DUMMY_EMAIL] as $field => $dummyValue) {
+        foreach (['phone' => self::DUMMY_PHONE, 'email' => self::DUMMY_EMAIL] as $field => $dummyValue) {
             if (trim((string) config("company.{$field}")) === $dummyValue) {
                 $dummy[] = $field;
             }
