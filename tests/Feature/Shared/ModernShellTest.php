@@ -194,3 +194,25 @@ test('users who cannot verify payments cause no query on the payments table', fu
 
     expect(paymentQueryCount(shellUser(DefaultRole::Sales)))->toBe(0);
 });
+
+test('every layout links the favicon set and the icon files are real images', function () {
+    $pages = [
+        'login' => $this->get(route('login'))->assertOk()->getContent(),
+        'error page' => $this->get('/no-such-page-'.uniqid())->assertNotFound()->getContent(),
+        'dashboard' => $this->actingAs(shellUser(DefaultRole::Management))->get(route('dashboard'))->assertOk()->getContent(),
+    ];
+
+    foreach ($pages as $html) {
+        expect($html)->toContain('rel="icon" href="'.asset('favicon.ico').'"')
+            ->toContain('href="'.asset('favicon.svg').'" type="image/svg+xml"')
+            ->toContain('rel="apple-touch-icon" href="'.asset('apple-touch-icon.png').'"');
+    }
+
+    expect(file_get_contents(public_path('favicon.ico'), length: 4))->toBe("\x00\x00\x01\x00")
+        ->and(getimagesize(public_path('apple-touch-icon.png')))->toMatchArray([0 => 180, 1 => 180])
+        ->and(file_get_contents(public_path('favicon.svg')))->toStartWith('<svg');
+});
+
+test('the app name falls back to ACM O2C, never the framework name', function () {
+    expect(file_get_contents(base_path('config/app.php')))->toContain("env('APP_NAME', 'ACM O2C')");
+});

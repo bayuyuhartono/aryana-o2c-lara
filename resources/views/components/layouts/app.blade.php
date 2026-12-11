@@ -17,6 +17,7 @@
     <script>
         try { if (localStorage.getItem('acm.sidebar') === 'collapsed') { document.documentElement.classList.add('sidebar-collapsed'); } } catch (e) {}
     </script>
+    <x-ui.favicons />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-base-200 text-base-content">
