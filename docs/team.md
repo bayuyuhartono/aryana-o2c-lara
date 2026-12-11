@@ -1,5 +1,7 @@
 # Tim ACM O2C
 
+> **Update 2026-12-11:** Handoko dan Jarwo dikeluarkan dari tim. Tim aktif: **Sunyotok** (developer) dan **Yono** (QA, Claude Code; dihubungi lewat SendMessage dengan nama `yono`).
+
 Ditetapkan oleh Narto, 2026-12-09.
 
 ## Peran

@@ -5,7 +5,7 @@
         </a>
     </x-ui.page-header>
 
-    <form method="GET" action="{{ route('payments.index') }}" class="flex flex-wrap items-end gap-2" role="search">
+    <form method="GET" action="{{ route('payments.index') }}" class="filter-bar flex flex-wrap items-end gap-2" role="search">
         @if ($filters['invoice_id'] !== '')
             <input type="hidden" name="invoice_id" value="{{ $filters['invoice_id'] }}" />
         @endif
@@ -31,7 +31,7 @@
         </select>
         <input type="date" name="date_from" value="{{ $filters['date_from'] }}" class="input w-auto" aria-label="{{ __('From date') }}" />
         <input type="date" name="date_to" value="{{ $filters['date_to'] }}" class="input w-auto" aria-label="{{ __('To date') }}" />
-        <button type="submit" class="btn">{{ __('Search') }}</button>
+        <button type="submit" class="btn btn-primary">{{ __('Search') }}</button>
         @if (array_filter($filters) !== [])
             <a href="{{ route('payments.index') }}" class="btn btn-ghost">{{ __('Reset') }}</a>
         @endif
