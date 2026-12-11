@@ -8,6 +8,7 @@ use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
@@ -106,6 +107,25 @@ test('the login page is a split screen with a hidden-on-mobile brand panel, a pa
         ->assertSee('data-submit-lock', false)
         ->assertSee('data-submit-spinner', false)
         ->assertDontSee('Laravel');
+});
+
+test('the login brand panel centres a large company logo and name in place of a tagline', function () {
+    $html = $this->get(route('login'))->assertOk()->getContent();
+    $panel = Str::between($html, 'data-auth-panel', '</aside>');
+
+    expect($panel)->toContain('data-auth-hero')
+        ->toContain('data-company-logo')
+        ->toContain('h-32')
+        ->toContain('PT Aryana Catur Mandiri')
+        ->not->toContain('data-company-initials')
+        ->and(substr_count($panel, 'data-company-logo'))->toBe(1);
+});
+
+test('without a logo file the login brand panel shows large initials instead', function () {
+    config(['company.logo_path' => '']);
+    $panel = Str::between($this->get(route('login'))->assertOk()->getContent(), 'data-auth-panel', '</aside>');
+
+    expect($panel)->toContain('data-company-initials')->toContain('size-28')->toContain('>AC<')->not->toContain('data-company-logo');
 });
 
 test('a failed or throttled login shows a clear error alert', function () {
