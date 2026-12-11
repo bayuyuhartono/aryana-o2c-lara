@@ -32,7 +32,8 @@ test('the dot matrix page is HTML without the app layout and opens the print dia
     $response->assertSee('SURAT JALAN')->assertSee('SJ-ACM/2026/12/001')->assertSee('PO-ACM/2026/12/001')->assertSee('CUST-PO-77')
         ->assertSee('Jl. Gudang Tujuan 9')->assertSee('B 1234 XYZ')->assertSee('Pak Budi')->assertSee('Bu Sari')->assertSee('PT Contoh Maju')->assertSee('09/12/2026')
         ->assertSee('window.print()', false)->assertSee('dm-toolbar', false)->assertSee('Pengirim')->assertSee('Penerima')
-        ->assertDontSee('<aside', false)->assertDontSee('DIBATALKAN')->assertSee('dot-matrix', false);
+        ->assertDontSee('<aside', false)->assertDontSee('DIBATALKAN')->assertSee('dot-matrix', false)
+        ->assertSee('href="'.asset('favicon.svg').'" type="image/svg+xml"', false);
 });
 
 test('mode dot-matrix is the default, and an unknown or malformed mode falls back to it', function (mixed $mode) {
