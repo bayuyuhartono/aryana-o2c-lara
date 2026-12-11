@@ -25,7 +25,7 @@ function shellUser(DefaultRole $role, string $name = 'Budi Santoso'): User
 test('the sidebar header shows the company name and the logo, never the framework name', function () {
     $response = $this->actingAs(shellUser(DefaultRole::Management))->get(route('dashboard'))->assertOk();
 
-    $response->assertSee('PT Anugerah Cipta Mandiri')->assertSee(route('company.logo'), false)->assertSee('data-company-logo', false)
+    $response->assertSee('PT Aryana Catur Mandiri')->assertSee(route('company.logo'), false)->assertSee('data-company-logo', false)
         ->assertDontSee('Laravel');
 });
 
@@ -98,8 +98,8 @@ test('the login page is a split screen with a hidden-on-mobile brand panel, a pa
         ->assertSee('hidden', false)
         ->assertSee('lg:grid-cols-2', false)
         ->assertSee('lg:flex', false)
-        ->assertSee('Quotation sampai pelunasan dalam satu alur')
-        ->assertSee('PT Anugerah Cipta Mandiri')
+        ->assertDontSee('Quotation sampai pelunasan dalam satu alur')
+        ->assertSee('PT Aryana Catur Mandiri')
         ->assertSee('data-password-toggle="password"', false)
         ->assertSee('aria-pressed="false"', false)
         ->assertSee('aria-label="Tampilkan password"', false)

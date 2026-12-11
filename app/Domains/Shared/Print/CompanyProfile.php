@@ -8,14 +8,24 @@ namespace App\Domains\Shared\Print;
 final class CompanyProfile
 {
     /**
-     * The built-in DUMMY letterhead (a fictional company and logo). config/company.php uses these as the
-     * defaults, and app:preflight compares against them, so the dummy values live in this one place.
+     * The client's company name. Real data, so app:preflight does not treat it as dummy.
      */
-    public const string DUMMY_NAME = 'PT Anugerah Cipta Mandiri';
+    public const string NAME = 'PT Aryana Catur Mandiri';
+
+    /**
+     * The built-in DUMMY letterhead details (fictional address, contact, tax number, bank accounts and logo).
+     * config/company.php uses these as the defaults, and app:preflight compares against them, so the dummy
+     * values live in this one place.
+     */
+    public const string DUMMY_ADDRESS = 'Jl. Industri Raya No. 17, Kawasan Industri Jababeka, Cikarang, Bekasi 17530';
+
+    public const string DUMMY_PHONE = '(021) 8990-1234';
+
+    public const string DUMMY_EMAIL = 'info@acm.example';
 
     public const string DUMMY_NPWP = '01.234.567.8-901.000';
 
-    public const string DUMMY_BANK_ACCOUNTS = 'BCA 1234567890 a.n. PT Anugerah Cipta Mandiri|Mandiri 1230004567890 a.n. PT Anugerah Cipta Mandiri';
+    public const string DUMMY_BANK_ACCOUNTS = 'BCA 1234567890 a.n. PT Aryana Catur Mandiri|Mandiri 1230004567890 a.n. PT Aryana Catur Mandiri';
 
     public const string DUMMY_LOGO_PATH = 'resources/images/company-logo.png';
 
@@ -41,7 +51,7 @@ final class CompanyProfile
     }
 
     /**
-     * The letterhead fields that still hold the built-in dummy data: any of "name", "npwp", "bank_accounts", "logo".
+     * The letterhead fields that still hold the built-in dummy data: any of "address", "phone", "email", "npwp", "bank_accounts", "logo".
      *
      * @return list<string>
      */
@@ -50,8 +60,10 @@ final class CompanyProfile
         $profile = self::toArray();
         $dummy = [];
 
-        if (trim((string) config('company.name')) === self::DUMMY_NAME) {
-            $dummy[] = 'name';
+        foreach (['address' => self::DUMMY_ADDRESS, 'phone' => self::DUMMY_PHONE, 'email' => self::DUMMY_EMAIL] as $field => $dummyValue) {
+            if (trim((string) config("company.{$field}")) === $dummyValue) {
+                $dummy[] = $field;
+            }
         }
 
         if (trim((string) config('company.npwp')) === self::DUMMY_NPWP) {

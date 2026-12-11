@@ -14,11 +14,6 @@
         <aside class="auth-pattern relative hidden flex-col justify-between overflow-hidden p-12 text-primary-content lg:flex" data-auth-panel>
             <x-ui.company-mark on-primary class="relative" />
 
-            <div class="relative max-w-md">
-                <h2 class="text-4xl font-bold leading-tight">{{ __('Quotation to payment in one flow') }}</h2>
-                <p class="mt-4 text-primary-content/80">{{ __('Quotation, purchase order, delivery note, invoice and payment, all in one place.') }}</p>
-            </div>
-
             <p class="relative text-sm text-primary-content/70">&copy; {{ now()->year }} {{ App\Domains\Shared\Print\CompanyProfile::toArray()['name'] }}</p>
         </aside>
 
