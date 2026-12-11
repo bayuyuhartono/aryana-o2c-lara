@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <title>{{ $doc['title'] }} {{ $doc['number'] }}</title>
+    <x-ui.favicons />
     @vite('resources/css/print/dot-matrix.css')
 </head>
 <body>
