@@ -159,7 +159,7 @@ Ganti nilai di dalam `< >` dengan nilai asli. Semua perintah dijalankan di folde
 | Tidak ada migrasi tertunda | `php artisan migrate --force`. |
 | Tarif pajak dan role sudah di-seed | Hanya pada instalasi pertama: `php artisan db:seed --force`. Pada produksi yang sudah berjalan, **jangan** menjalankan `db:seed` (menimpa hak akses); periksa apakah migrasi data terakhir sudah jalan (`php artisan migrate --force`) atau hubungi pengembang. |
 | `SUPER_ADMIN_PASSWORD` terisi (produksi) | Isi dengan string acak yang panjang di `.env`, lalu `php artisan config:cache`. Tidak perlu `db:seed`. |
-| Kop surat bukan data dummy (produksi) | Isi `COMPANY_NAME`, `COMPANY_NPWP`, `COMPANY_BANK_ACCOUNTS` dengan data klien di `.env`, dan ganti file logo (atau arahkan `COMPANY_LOGO_PATH` ke logo klien; logo dibandingkan isinya, jadi salinan logo dummy yang diganti nama tetap terdeteksi). Lalu `php artisan config:cache`. Di luar produksi cek ini hanya memberi catatan "dummy data" dan tidak gagal. |
+| Kop surat bukan data dummy (produksi) | Isi `COMPANY_PHONE`, `COMPANY_EMAIL`, `COMPANY_NPWP`, `COMPANY_BANK_ACCOUNTS` dengan data klien di `.env` (nama dan alamat sudah asli), dan ganti file logo (atau arahkan `COMPANY_LOGO_PATH` ke logo klien; logo dibandingkan isinya, jadi salinan logo dummy yang diganti nama tetap terdeteksi). Lalu `php artisan config:cache`. Di luar produksi cek ini hanya memberi catatan "dummy data" dan tidak gagal. |
 
 ---
 
