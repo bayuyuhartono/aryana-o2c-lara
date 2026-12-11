@@ -29,6 +29,7 @@
 
     $reportLinks = $user->can('report.read') ? [$link('reports.index', 'reports.*', 'chart-bar', __('Reports'))] : [];
     $dashboardLinks = $user->can('dashboard.read') ? [$link('dashboard', 'dashboard', 'home', __('Dashboard'))] : [];
+    $helpLinks = [$link('docs', 'docs', 'book-open', __('User guide'))];
 
     $sections = array_filter([
         '' => $dashboardLinks,
@@ -36,6 +37,7 @@
         __('Reports') => $reportLinks,
         __('Master Data') => $masterDataLinks,
         __('Settings') => $settingsLinks,
+        __('Help') => $helpLinks,
     ]);
 @endphp
 
