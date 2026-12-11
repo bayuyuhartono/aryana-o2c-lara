@@ -21,11 +21,18 @@ class UserGuide
      */
     public function render(): array
     {
-        $html = Str::markdown(
-            (string) file_get_contents(base_path(self::SOURCE_PATH)),
-            ['html_input' => 'strip', 'allow_unsafe_links' => false],
-            [new TableExtension],
-        );
+        return $this->renderMarkdown((string) file_get_contents(base_path(self::SOURCE_PATH)));
+    }
+
+    /**
+     * Raw HTML in the Markdown is stripped and javascript:/data: links lose their target, so the result is safe
+     * to print unescaped.
+     *
+     * @return array{html: string, sections: list<array{id: string, title: string}>}
+     */
+    public function renderMarkdown(string $markdown): array
+    {
+        $html = Str::markdown($markdown, ['html_input' => 'strip', 'allow_unsafe_links' => false], [new TableExtension]);
 
         $sections = [];
         $usedIds = [];

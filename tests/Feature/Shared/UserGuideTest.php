@@ -62,12 +62,34 @@ test('the guide renders tables inside a scroll wrapper and shows the document fl
         ->not->toContain('<table>');
 });
 
-test('the markdown source is not allowed to inject raw html', function () {
-    expect(file_get_contents(base_path(UserGuide::SOURCE_PATH)))->not->toContain('<script');
+test('raw html and unsafe links in the markdown never reach the page', function () {
+    $html = app(UserGuide::class)->renderMarkdown(implode("\n\n", [
+        '## Judul',
+        '<script>alert(1)</script>',
+        '<img src="x" onerror="alert(2)">',
+        '[klik](javascript:alert(3)) dan [data](data:text/html;base64,PHNjcmlwdD4=)',
+        '<b onmouseover="alert(4)">tebal</b>',
+    ]))['html'];
 
-    $html = app(UserGuide::class)->render()['html'];
+    expect($html)->not->toContain('<script')
+        ->not->toContain('onerror')
+        ->not->toContain('onmouseover')
+        ->not->toContain('javascript:')
+        ->not->toContain('data:text/html')
+        ->toContain('<h2 id="judul">Judul</h2>');
+});
 
-    expect($html)->not->toContain('<script')->not->toContain('javascript:');
+test('the guide source itself renders without raw html', function () {
+    expect(app(UserGuide::class)->render()['html'])->not->toContain('<script')->not->toContain('javascript:');
+});
+
+test('the guide wording matches the app: master lists have no date filter and voided documents can be printed', function () {
+    $markdown = file_get_contents(base_path(UserGuide::SOURCE_PATH));
+
+    expect($markdown)->toContain('daftar data master punya kotak **Cari** (kode atau nama) dan pilihan Aktif/Nonaktif')
+        ->toContain('sudah terbit atau sudah di-void')
+        ->toContain('| Pesan diawali dengan |')
+        ->toContain('Selesaikan (verifikasi/tolak/hapus) pembayaran yang menunggu verifikasi dulu');
 });
 
 test('the sidebar has a help section linking to the guide, marked active on the guide page', function () {

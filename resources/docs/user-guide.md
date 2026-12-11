@@ -61,7 +61,7 @@ Dashboard merangkum kegiatan dalam satu periode: jumlah quotation terkirim, PO t
 
 ### Daftar dan pencarian
 
-Setiap menu membuka halaman daftar. Di atas tabel ada baris filter: kotak **Cari** (nomor, kode, atau nama), pilihan status, dan rentang tanggal. Klik **Cari** untuk menerapkan dan **Reset** untuk menghapus filter. Klik nomor dokumen atau tombol **Lihat** untuk membuka detailnya.
+Setiap menu membuka halaman daftar. Di atas tabel ada baris filter. Daftar dokumen transaksi punya kotak **Cari** (nomor), pilihan status, dan rentang tanggal; daftar data master punya kotak **Cari** (kode atau nama) dan pilihan Aktif/Nonaktif. Klik **Cari** untuk menerapkan dan **Reset** untuk menghapus filter. Klik nomor dokumen atau tombol **Lihat** untuk membuka detailnya.
 
 ### Halaman detail
 
@@ -290,7 +290,7 @@ Di halaman pembayaran terverifikasi, klik **Cetak Kwitansi Dot Matrix** atau **C
 
 ## Cetak dokumen
 
-Surat jalan, invoice, dan kwitansi bisa dicetak dalam dua cara. Tombol cetak hanya muncul untuk dokumen yang sudah terbit (kwitansi: pembayaran terverifikasi) dan untuk pengguna yang punya hak cetak.
+Surat jalan, invoice, dan kwitansi bisa dicetak dalam dua cara. Tombol cetak hanya muncul untuk dokumen yang sudah terbit atau sudah di-void (kwitansi: pembayaran terverifikasi atau di-void) dan untuk pengguna yang punya hak cetak.
 
 | Cara | Tombol | Hasil | Cocok untuk |
 | --- | --- | --- | --- |
@@ -360,7 +360,9 @@ Tarif PPN dan PPh 23 diatur oleh tim IT berdasarkan tanggal berlakunya. Dokumen 
 
 ## Pesan yang sering muncul
 
-| Pesan | Artinya | Yang perlu dilakukan |
+Kolom Pesan berisi awal kalimat pesan; pesan di layar bisa lebih panjang, misalnya menyebut status dokumen atau angka sisanya.
+
+| Pesan diawali dengan | Artinya | Yang perlu dilakukan |
 | --- | --- | --- |
 | Hanya draft yang bisa diubah atau dihapus | Dokumen sudah bernomor | PO: pakai Revisi. Dokumen lain: void lalu buat baru |
 | Masa berlaku sudah lewat; perbarui sebelum mengirim | Tanggal Berlaku sampai sudah lewat | Edit draft quotation, ganti tanggalnya |
@@ -370,7 +372,7 @@ Tarif PPN dan PPh 23 diatur oleh tim IT berdasarkan tanggal berlakunya. Dokumen 
 | Jumlah melebihi sisa | Jumlah kirim lebih besar dari sisa pesanan | Kurangi jumlahnya, atau revisi PO kalau pesanan bertambah |
 | Surat Jalan yang sudah ditagih tidak bisa di-void | Surat jalan sudah masuk invoice | Void invoice-nya dulu |
 | PO yang sudah dikirim atau ditagih tidak bisa di-void | Sudah ada surat jalan atau invoice | Void invoice lalu surat jalannya dulu, atau pakai Revisi |
-| Selesaikan pembayaran yang menunggu verifikasi dulu | Invoice masih punya pembayaran menunggu | Verifikasi, tolak, atau hapus pembayaran itu |
+| Selesaikan (verifikasi/tolak/hapus) pembayaran yang menunggu verifikasi dulu | Invoice masih punya pembayaran menunggu | Verifikasi, tolak, atau hapus pembayaran itu |
 | Nominal melebihi sisa tagihan | Pembayaran lebih besar dari sisa | Periksa nominal dan pembayaran lain yang menunggu |
 | Data masih dipakai di dokumen lain, nonaktifkan saja | Data master sudah dipakai | Klik Nonaktifkan, bukan Hapus |
 | Sesi berakhir | Halaman dibiarkan terlalu lama | Muat ulang halaman, lalu ulangi |
