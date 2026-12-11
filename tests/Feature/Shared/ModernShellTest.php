@@ -23,18 +23,22 @@ function shellUser(DefaultRole $role, string $name = 'Budi Santoso'): User
     return User::factory()->create(['name' => $name])->assignRole($role->value);
 }
 
-test('the sidebar header shows the company name and the logo, never the framework name', function () {
-    $response = $this->actingAs(shellUser(DefaultRole::Management))->get(route('dashboard'))->assertOk();
+test('the sidebar header shows only the logo, with the company name as its alt text, never the framework name', function () {
+    $html = $this->actingAs(shellUser(DefaultRole::Management))->get(route('dashboard'))->assertOk()->assertDontSee('Laravel')->getContent();
+    $header = Str::between($html, 'sb-header', 'data-sidebar-toggle');
 
-    $response->assertSee('PT Aryana Catur Mandiri')->assertSee(route('company.logo'), false)->assertSee('data-company-logo', false)
-        ->assertDontSee('Laravel');
+    expect($header)->toContain('src="'.route('company.logo').'" alt="PT Aryana Catur Mandiri" data-company-logo')
+        ->toContain('h-9 max-w-40')
+        ->not->toContain('line-clamp-2')
+        ->not->toContain('sb-label');
 });
 
-test('without a logo file the sidebar header shows the initials in a primary box', function () {
+test('without a logo file the sidebar header shows the initials in a primary box, named for screen readers', function () {
     config(['company.logo_path' => '/no/such/logo.png']);
 
     $this->actingAs(shellUser(DefaultRole::Management))->get(route('dashboard'))->assertOk()
-        ->assertSee('data-company-initials', false)->assertDontSee('data-company-logo', false);
+        ->assertSee('data-company-initials', false)->assertDontSee('data-company-logo', false)
+        ->assertSee('<span class="sr-only">PT Aryana Catur Mandiri</span>', false);
 });
 
 test('the company logo route serves the image and is a 404 without one', function () {
@@ -133,11 +137,10 @@ test('a failed or throttled login shows a clear error alert', function () {
         ->assertSee('role="alert"', false)->assertSee('data-login-alert', false);
 });
 
-test('the collapsed sidebar has a small initials mark next to the wide logo, and the name may wrap to two lines', function () {
+test('the collapsed sidebar has a small initials mark next to the wide logo', function () {
     $this->actingAs(shellUser(DefaultRole::Management))->get(route('dashboard'))->assertOk()
         ->assertSee('data-company-logo', false)
         ->assertSee('sb-initials hidden', false)
-        ->assertSee('line-clamp-2', false)
         ->assertDontSee('truncate font-semibold', false);
 });
 

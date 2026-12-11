@@ -48,7 +48,7 @@
             <label for="app-drawer" class="drawer-overlay" aria-label="{{ __('Close menu') }}"></label>
             <aside class="app-sidebar flex min-h-full w-72 max-w-[85vw] flex-col border-r border-base-300 bg-base-100 lg:w-64">
                 <div class="sb-header flex items-center justify-between gap-2 border-b border-base-300 px-4 py-4">
-                    <x-ui.company-mark class="sb-brand" />
+                    <x-ui.company-mark class="sb-brand" :show-name="false" />
 
                     <button type="button" data-sidebar-toggle class="btn btn-ghost btn-sm btn-square hidden lg:inline-flex" aria-pressed="false" aria-label="{{ __('Collapse menu') }}" data-label-collapse="{{ __('Collapse menu') }}" data-label-expand="{{ __('Expand menu') }}">
                         <x-ui.icon name="chevron-double-left" class="sb-toggle-icon" />

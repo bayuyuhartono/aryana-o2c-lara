@@ -3,6 +3,7 @@
     <x-ui.company-mark />                  sidebar header
     <x-ui.company-mark on-primary />       on the primary login panel (logo gets a white tile, text is white)
     <x-ui.company-mark on-primary hero />  large and centred, logo above the name (login brand panel)
+    <x-ui.company-mark :show-name="false" />  logo only (sidebar header); the name becomes the logo's alt text
 --}}
 @props(['onPrimary' => false, 'showName' => true, 'hero' => false])
 
@@ -15,9 +16,10 @@
 
 <div {{ $attributes->class(['flex min-w-0 items-center', 'gap-3' => ! $hero, 'flex-col gap-6 text-center' => $hero]) }}>
     @if ($company['logo_path'] !== '')
-        <img src="{{ route('company.logo') }}" alt="" data-company-logo @class([
+        <img src="{{ route('company.logo') }}" alt="{{ $showName ? '' : $company['name'] }}" data-company-logo @class([
             'w-auto shrink-0 object-contain',
-            'sb-logo h-8 max-w-20' => ! $onPrimary && ! $hero,
+            'sb-logo h-8 max-w-20' => ! $onPrimary && ! $hero && $showName,
+            'sb-logo h-9 max-w-40' => ! $onPrimary && ! $hero && ! $showName,
             'sb-logo h-10 max-w-20 rounded-md bg-white p-1' => $onPrimary && ! $hero,
             'h-32 max-w-80 rounded-2xl bg-white p-5 shadow-xl' => $hero,
         ]) />
@@ -33,6 +35,10 @@
         'bg-white text-primary' => $onPrimary,
         'sb-initials hidden' => $company['logo_path'] !== '' && ! $hero,
     ])>{{ $initials }}</span>
+    @endif
+
+    @if (! $showName && $company['logo_path'] === '')
+        <span class="sr-only">{{ $company['name'] }}</span>
     @endif
 
     @if ($showName)
